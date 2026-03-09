@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dubai Neighborhoods — Toms Properties</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=DM+Sans:opsz,wght@9..40,200;9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --gold:#B5893A; --gold-light:#D4AA5A; --gold-pale:#F2E9D8; --gold-dark:#8A6620;
+    --cream:#FAFAF5; --ivory:#F4F0E6; --white:#FFFFFF;
+    --ink:#1C1810; --charcoal:#2E2A22; --muted:#8A8070;
+    --border:rgba(181,137,58,0.18); --border-light:rgba(181,137,58,0.09);
+  }
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;overflow-x:hidden;}
+  body{background:var(--cream);color:var(--ink);font-family:'DM Sans',sans-serif;font-weight:300;overflow-x:hidden;cursor:none;}
+
+  #cur-dot{position:fixed;width:7px;height:7px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:opacity .2s;}
+  #cur-ring{position:fixed;width:36px;height:36px;border:1.5px solid rgba(181,137,58,.55);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .35s cubic-bezier(.25,.46,.45,.94),height .35s cubic-bezier(.25,.46,.45,.94),border-color .3s,background .3s;}
+  body.cur-lg #cur-ring{width:56px;height:56px;border-color:rgba(181,137,58,.7);background:rgba(181,137,58,.06);}
+
+  #loader{position:fixed;inset:0;background:var(--white);z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;transition:opacity .7s,visibility .7s;}
+  #loader.out{opacity:0;visibility:hidden;}
+  .ld-logo{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);}
+  .ld-logo em{color:var(--gold);font-style:normal;}
+  .ld-bar{width:180px;height:1px;background:rgba(181,137,58,.2);position:relative;overflow:hidden;}
+  .ld-prog{position:absolute;inset:0 100% 0 0;background:var(--gold);transition:right .08s linear;}
+  .ld-pct{font-size:11px;letter-spacing:.2em;color:var(--muted);}
+
+  #nav{position:fixed;top:0;left:0;right:0;z-index:900;padding:30px 56px;display:flex;align-items:center;justify-content:space-between;transition:background .4s,padding .35s,box-shadow .4s;}
+  #nav.scrolled{background:rgba(250,250,245,.96);backdrop-filter:blur(18px);padding:16px 56px;box-shadow:0 1px 0 var(--border-light),0 4px 24px rgba(28,24,16,.05);}
+  .nav-logo{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500;letter-spacing:.1em;color:var(--ink);text-transform:uppercase;text-decoration:none;}
+  .nav-logo em{color:var(--gold);font-style:normal;}
+  .nav-links{display:flex;gap:36px;list-style:none;}
+  .nav-links a{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .25s;position:relative;}
+  .nav-links a::after{content:'';position:absolute;bottom:-3px;left:0;width:0;height:1px;background:var(--gold);transition:width .3s cubic-bezier(.25,.46,.45,.94);}
+  .nav-links a:hover,.nav-links a.active{color:var(--gold);}
+  .nav-links a:hover::after,.nav-links a.active::after{width:100%;}
+  .nav-cta{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--white);background:var(--ink);padding:11px 24px;text-decoration:none;transition:background .3s;}
+  .nav-cta:hover{background:var(--gold);}
+
+  /* PAGE HERO */
+  .page-hero{padding:180px 56px 100px;background:var(--ink);position:relative;overflow:hidden;}
+  .page-hero-bg{position:absolute;inset:0;background-image:url('https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1920&q=75&fit=crop&crop=top&auto=format');background-size:cover;background-position:center;opacity:.18;}
+  .page-hero-grad{position:absolute;inset:0;background:linear-gradient(135deg,rgba(28,24,16,.9) 0%,rgba(28,24,16,.5) 100%);}
+  .hero-content-rel{position:relative;z-index:2;}
+  .hero-eyebrow{display:inline-flex;align-items:center;gap:14px;margin-bottom:24px;}
+  .hero-eyebrow-line{width:32px;height:1px;background:var(--gold);}
+  .hero-eyebrow span{font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);}
+  .page-hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(52px,7vw,90px);font-weight:300;letter-spacing:-.03em;line-height:.92;color:var(--white);}
+  .page-hero h1 em{font-style:italic;color:var(--gold);}
+  .page-hero p{margin-top:24px;font-size:14.5px;color:rgba(250,250,245,.5);line-height:1.9;max-width:520px;}
+
+  /* NEIGHBORHOODS FULL */
+  .hoods-wrapper{padding:80px 56px 100px;display:flex;flex-direction:column;gap:100px;}
+
+  .hood-section{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;}
+  .hood-section.reversed{direction:rtl;}
+  .hood-section.reversed > *{direction:ltr;}
+
+  .hood-img-block{position:relative;}
+  .hood-main-img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;}
+  .hood-img-count{position:absolute;bottom:-20px;right:-20px;background:var(--white);border:1px solid var(--border);padding:18px 24px;text-align:center;box-shadow:0 8px 32px rgba(28,24,16,.1);}
+  .hood-img-count .n{font-family:'Cormorant Garamond',serif;font-size:36px;color:var(--gold);display:block;line-height:1;}
+  .hood-img-count .l{font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:3px;display:block;}
+  .hood-img-accent{position:absolute;top:-20px;left:-20px;width:140px;height:160px;object-fit:cover;border:4px solid var(--white);box-shadow:0 8px 28px rgba(28,24,16,.12);}
+
+  .hood-text-block{}
+  .sec-label{display:inline-flex;align-items:center;gap:14px;margin-bottom:18px;}
+  .sec-label-line{width:32px;height:1px;background:var(--gold);}
+  .sec-label span{font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);}
+  .hood-title{font-family:'Cormorant Garamond',serif;font-size:clamp(38px,4.5vw,62px);font-weight:300;letter-spacing:-.03em;line-height:.95;color:var(--ink);margin-bottom:8px;}
+  .hood-title em{font-style:italic;color:var(--gold);}
+  .hood-divider{width:48px;height:1px;background:linear-gradient(90deg,var(--gold),transparent);margin:20px 0;}
+  .hood-desc{font-size:14.5px;line-height:1.95;color:var(--muted);margin-bottom:28px;}
+  .hood-tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:32px;}
+  .hood-tag{font-size:9px;letter-spacing:.2em;text-transform:uppercase;padding:6px 14px;border:1px solid var(--border);color:var(--muted);}
+  .hood-cta{display:inline-flex;align-items:center;gap:12px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(181,137,58,.3);padding-bottom:2px;transition:gap .25s,border-color .25s;}
+  .hood-cta:hover{gap:18px;border-color:var(--gold);}
+
+  /* HOOD STAT ROW */
+  .hood-stats{display:flex;gap:0;margin-top:24px;border:1px solid var(--border-light);}
+  .hstat{padding:14px 24px;border-right:1px solid var(--border-light);text-align:center;}
+  .hstat:last-child{border-right:none;}
+  .hstat-n{font-family:'Cormorant Garamond',serif;font-size:26px;color:var(--gold);display:block;line-height:1;}
+  .hstat-l{font-size:7.5px;letter-spacing:.17em;text-transform:uppercase;color:var(--muted);display:block;margin-top:3px;}
+
+  /* DIVIDER */
+  .section-divider{border:none;border-top:1px solid var(--border-light);margin:0 56px;}
+
+  /* MAP TEASER */
+  .map-teaser{background:var(--ink);padding:80px 56px;display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;}
+  .map-text h2{font-family:'Cormorant Garamond',serif;font-size:clamp(36px,4.5vw,56px);font-weight:300;color:var(--white);letter-spacing:-.02em;margin-bottom:16px;}
+  .map-text h2 em{color:var(--gold);font-style:italic;}
+  .map-text p{font-size:14px;color:rgba(250,250,245,.45);line-height:1.9;margin-bottom:36px;}
+  .btn-gold{display:inline-flex;align-items:center;gap:12px;background:var(--gold);color:var(--white);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;padding:16px 36px;text-decoration:none;transition:background .3s,transform .15s;}
+  .btn-gold:hover{background:var(--gold-light);transform:translateY(-1px);}
+  .map-visual{position:relative;height:340px;background:#1e1e18;overflow:hidden;}
+  .map-visual svg{width:100%;height:100%;}
+
+  /* FOOTER */
+  footer{background:var(--ink);color:rgba(250,250,245,.55);padding:80px 56px 36px;}
+  .ft-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:56px;padding-bottom:56px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:36px;}
+  .ft-logo{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:400;letter-spacing:.08em;color:var(--white);text-transform:uppercase;margin-bottom:14px;display:block;}
+  .ft-logo em{color:var(--gold);font-style:normal;}
+  .ft-tagline{font-size:12.5px;line-height:1.9;color:rgba(250,250,245,.35);max-width:230px;margin-bottom:28px;}
+  .ft-socials{display:flex;gap:10px;}
+  .soc{width:34px;height:34px;border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;color:rgba(250,250,245,.35);text-decoration:none;transition:border-color .25s,color .25s;}
+  .soc:hover{border-color:var(--gold);color:var(--gold);}
+  .ft-col-h{font-size:9.5px;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:22px;}
+  .ft-links{list-style:none;display:flex;flex-direction:column;gap:12px;}
+  .ft-links a{font-size:12.5px;color:rgba(250,250,245,.35);text-decoration:none;transition:color .25s;}
+  .ft-links a:hover{color:var(--gold);}
+  .ft-bot{display:flex;justify-content:space-between;align-items:center;}
+  .ft-copy{font-size:10.5px;color:rgba(250,250,245,.2);}
+  .ft-legal{display:flex;gap:22px;}
+  .ft-legal a{font-size:10.5px;color:rgba(250,250,245,.2);text-decoration:none;transition:color .25s;}
+  .ft-legal a:hover{color:var(--gold);}
+
+  .reveal{opacity:0;transform:translateY(32px);transition:opacity .85s cubic-bezier(.16,1,.3,1),transform .85s cubic-bezier(.16,1,.3,1);}
+  .reveal.visible{opacity:1;transform:none;}
+  .d1{transition-delay:.12s;} .d2{transition-delay:.24s;} .d3{transition-delay:.36s;}
+
+  @keyframes fadeUp{to{opacity:1;transform:translateY(0);}}
+  @media(max-width:1100px){
+    #nav{padding:20px 24px;} #nav.scrolled{padding:14px 24px;} .nav-links{display:none;}
+    .page-hero,.hoods-wrapper,.map-teaser,.section-divider{padding-left:24px;padding-right:24px;}
+    .hood-section{grid-template-columns:1fr;}
+    .hood-section.reversed{direction:ltr;}
+    .hood-img-accent{display:none;}
+    .hood-img-count{bottom:-10px;right:-10px;}
+    .map-teaser{grid-template-columns:1fr;}
+    .map-visual{height:240px;}
+    .ft-top{grid-template-columns:1fr 1fr;gap:36px;}
+  }
+  @media(max-width:640px){
+    .hood-stats{flex-wrap:wrap;}
+    .hstat{flex:1;min-width:80px;}
+    .ft-top{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="ld-logo">TOMS <em>Properties</em></div>
+  <div class="ld-bar"><div class="ld-prog" id="ldProg"></div></div>
+  <div class="ld-pct" id="ldPct">0%</div>
+</div>
+<div id="cur-dot"></div>
+<div id="cur-ring"></div>
+
+<nav id="nav">
+  <a href="index.html" class="nav-logo">TOMS <em>Properties</em></a>
+  <ul class="nav-links">
+    <li><a href="philosophy.html">Philosophy</a></li>
+    <li><a href="properties.html">Properties</a></li>
+    <li><a href="neighborhoods.html" class="active">Locations</a></li>
+    <li><a href="services.html">Services</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <a href="consultation.html" class="nav-cta">Book Consultation</a>
+</nav>
+
+<!-- PAGE HERO -->
+<section class="page-hero">
+  <div class="page-hero-bg"></div>
+  <div class="page-hero-grad"></div>
+  <div class="hero-content-rel">
+    <div class="hero-eyebrow" style="opacity:0;animation:fadeUp .7s .2s forwards cubic-bezier(.16,1,.3,1)">
+      <div class="hero-eyebrow-line"></div>
+      <span>Dubai Prime Locations</span>
+    </div>
+    <h1 style="opacity:0;animation:fadeUp .9s .35s forwards cubic-bezier(.16,1,.3,1)">
+      Dubai's Most<br><em>Coveted</em> Addresses
+    </h1>
+    <p style="opacity:0;animation:fadeUp .7s .55s forwards cubic-bezier(.16,1,.3,1)">
+      From the iconic Palm Jumeirah to the heights of Downtown Dubai — each neighbourhood is a world unto itself, with a distinct character, community, and investment profile.
+    </p>
+  </div>
+</section>
+
+<!-- NEIGHBORHOODS -->
+<div class="hoods-wrapper">
+
+  <!-- 1: Palm Jumeirah -->
+  <div class="hood-section" id="palm-jumeirah">
+    <div class="hood-img-block reveal">
+      <!-- Palm Jumeirah: the world-famous palm-shaped island — Dubai's most iconic address -->
+      <img class="hood-main-img" src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=900&q=80&fit=crop&crop=top&auto=format" alt="Palm Jumeirah Dubai" />
+      <img class="hood-img-accent" src="https://images.unsplash.com/photo-1613977257363-707ba9348227?w=400&q=80&fit=crop&auto=format" alt="Palm Jumeirah villa" />
+      <div class="hood-img-count"><span class="n">48</span><span class="l">Properties<br>Available</span></div>
+    </div>
+    <div class="hood-text-block reveal d2">
+      <div class="sec-label"><div class="sec-label-line"></div><span>Palm Jumeirah</span></div>
+      <h2 class="hood-title">The World's<br>Greatest <em>Island</em></h2>
+      <div class="hood-divider"></div>
+      <p class="hood-desc">Rising from the Arabian Gulf in the unmistakable shape of a palm tree, Palm Jumeirah is Dubai's most iconic address and the world's most celebrated man-made island. Home to the Atlantis hotels, the One Palm residences, and the most coveted private beaches in the region, living here is a statement of absolute prestige. Every frond offers direct beach access and unobstructed sea views.</p>
+      <div class="hood-tags">
+        <span class="hood-tag">Beachfront</span>
+        <span class="hood-tag">Private Villas</span>
+        <span class="hood-tag">5-Star Hotels</span>
+        <span class="hood-tag">Marina Access</span>
+        <span class="hood-tag">Freehold</span>
+      </div>
+      <a href="properties.html" class="hood-cta">
+        View Palm Properties
+        <svg width="14" height="14" fill="none" viewBox="0 0 14 14"><path d="M2 7h10M7.5 3l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <div class="hood-stats">
+        <div class="hstat"><span class="hstat-n">AED 72M</span><span class="hstat-l">Avg. Villa</span></div>
+        <div class="hstat"><span class="hstat-n">AED 55M</span><span class="hstat-l">Avg. Penthouse</span></div>
+        <div class="hstat"><span class="hstat-n">6–9%</span><span class="hstat-l">Avg. ROI</span></div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="section-divider" />
+
+  <!-- 2: Downtown Dubai -->
+  <div class="hood-section reversed" id="downtown">
+    <div class="hood-img-block reveal">
+      <!-- Downtown Dubai: Burj Khalifa and iconic skyline aerial view — confirmed Dubai cityscape -->
+      <img class="hood-main-img" src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=900&q=80&fit=crop&crop=top&auto=format" alt="Downtown Dubai Skyline" />
+      <img class="hood-img-accent" src="https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=400&q=80&fit=crop&auto=format" alt="Downtown Dubai tower" />
+      <div class="hood-img-count"><span class="n">72</span><span class="l">Properties<br>Available</span></div>
+    </div>
+    <div class="hood-text-block reveal d2">
+      <div class="sec-label"><div class="sec-label-line"></div><span>Downtown Dubai</span></div>
+      <h2 class="hood-title">The Beating<br>Heart of <em>Dubai</em></h2>
+      <div class="hood-divider"></div>
+      <p class="hood-desc">Home to the Burj Khalifa, the Dubai Fountain, and The Dubai Mall — Downtown Dubai is the city's most globally recognised district. Residences here command direct views of the world's most spectacular building and the dazzling fountain show. The Address Hotels, Armani Hotel, and Opera District make this the epicentre of culture, fine dining, and investment-grade real estate in the emirate.</p>
+      <div class="hood-tags">
+        <span class="hood-tag">Burj Khalifa Views</span>
+        <span class="hood-tag">Fountain Views</span>
+        <span class="hood-tag">Hotel Residences</span>
+        <span class="hood-tag">Dubai Mall Access</span>
+        <span class="hood-tag">Opera District</span>
+      </div>
+      <a href="properties.html" class="hood-cta">
+        View Downtown Properties
+        <svg width="14" height="14" fill="none" viewBox="0 0 14 14"><path d="M2 7h10M7.5 3l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <div class="hood-stats">
+        <div class="hstat"><span class="hstat-n">AED 38M</span><span class="hstat-l">Avg. Penthouse</span></div>
+        <div class="hstat"><span class="hstat-n">AED 18M</span><span class="hstat-l">Avg. Apartment</span></div>
+        <div class="hstat"><span class="hstat-n">7–9%</span><span class="hstat-l">Avg. ROI</span></div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="section-divider" />
+
+  <!-- 3: Emirates Hills -->
+  <div class="hood-section" id="emirates-hills">
+    <div class="hood-img-block reveal">
+      <!-- Emirates Hills: Dubai's Beverly Hills — grand villas on the golf course -->
+      <img class="hood-main-img" src="https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=900&q=80&fit=crop&auto=format" alt="Emirates Hills Dubai" />
+      <img class="hood-img-accent" src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=400&q=80&fit=crop&auto=format" alt="Emirates Hills interior" />
+      <div class="hood-img-count"><span class="n">12</span><span class="l">Properties<br>Available</span></div>
+    </div>
+    <div class="hood-text-block reveal d2">
+      <div class="sec-label"><div class="sec-label-line"></div><span>Emirates Hills</span></div>
+      <h2 class="hood-title">Dubai's<br><em>Beverly Hills</em></h2>
+      <div class="hood-divider"></div>
+      <p class="hood-desc">Emirates Hills is Dubai's most exclusive gated residential community — the address of choice for royalty, heads of state, and global business leaders. Set across rolling greens of the Montgomerie Golf Club, its palatial villas occupy landscaped plots with golf course and lake views. With extremely limited supply and perpetually rising demand, Emirates Hills properties represent the most defensive store of wealth in Dubai real estate.</p>
+      <div class="hood-tags">
+        <span class="hood-tag">Gated Community</span>
+        <span class="hood-tag">Golf Course Views</span>
+        <span class="hood-tag">Lakeside Plots</span>
+        <span class="hood-tag">Ultra Privacy</span>
+        <span class="hood-tag">Freehold</span>
+      </div>
+      <a href="properties.html" class="hood-cta">
+        View Emirates Hills Properties
+        <svg width="14" height="14" fill="none" viewBox="0 0 14 14"><path d="M2 7h10M7.5 3l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <div class="hood-stats">
+        <div class="hstat"><span class="hstat-n">AED 120M</span><span class="hstat-l">Top Listing</span></div>
+        <div class="hstat"><span class="hstat-n">AED 60M</span><span class="hstat-l">Entry Price</span></div>
+        <div class="hstat"><span class="hstat-n">Rare</span><span class="hstat-l">Availability</span></div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="section-divider" />
+
+  <!-- 4: DIFC -->
+  <div class="hood-section reversed" id="difc">
+    <div class="hood-img-block reveal">
+      <!-- DIFC: Dubai International Financial Centre — glass towers and the Gate -->
+      <img class="hood-main-img" src="https://images.unsplash.com/photo-1560448204-603b3fc33ddc?w=900&q=80&fit=crop&auto=format" alt="DIFC Dubai" />
+      <img class="hood-img-accent" src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=400&q=80&fit=crop&auto=format" alt="DIFC luxury interior" />
+      <div class="hood-img-count"><span class="n">28</span><span class="l">Properties<br>Available</span></div>
+    </div>
+    <div class="hood-text-block reveal d2">
+      <div class="sec-label"><div class="sec-label-line"></div><span>DIFC</span></div>
+      <h2 class="hood-title">Dubai's<br><em>Financial</em> Hub</h2>
+      <div class="hood-divider"></div>
+      <p class="hood-desc">The Dubai International Financial Centre is the city's most prestigious business and arts quarter — home to the world's top investment banks, law firms, and a flourishing gallery district. Residences within DIFC's Gate Village offer a unique lifestyle combining the energy of a global financial district with access to Michelin-starred restaurants, world-class galleries, and a community of the city's most accomplished professionals.</p>
+      <div class="hood-tags">
+        <span class="hood-tag">Financial District</span>
+        <span class="hood-tag">Gate Village</span>
+        <span class="hood-tag">Art Galleries</span>
+        <span class="hood-tag">Fine Dining</span>
+        <span class="hood-tag">Freezone</span>
+      </div>
+      <a href="properties.html" class="hood-cta">
+        View DIFC Properties
+        <svg width="14" height="14" fill="none" viewBox="0 0 14 14"><path d="M2 7h10M7.5 3l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <div class="hood-stats">
+        <div class="hstat"><span class="hstat-n">AED 42M</span><span class="hstat-l">Avg. Penthouse</span></div>
+        <div class="hstat"><span class="hstat-n">AED 15M</span><span class="hstat-l">Avg. Apartment</span></div>
+        <div class="hstat"><span class="hstat-n">8–10%</span><span class="hstat-l">Avg. ROI</span></div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="section-divider" />
+
+  <!-- 5: Business Bay -->
+  <div class="hood-section" id="business-bay">
+    <div class="hood-img-block reveal">
+      <!-- Business Bay: Dubai Canal district — sleek towers with waterway views -->
+      <img class="hood-main-img" src="https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=900&q=80&fit=crop&crop=entropy&auto=format" alt="Business Bay Dubai" />
+      <img class="hood-img-accent" src="https://images.unsplash.com/photo-1512632578888-169bbbc64f33?w=400&q=80&fit=crop&auto=format" alt="Dubai Canal view" />
+      <div class="hood-img-count"><span class="n">35</span><span class="l">Properties<br>Available</span></div>
+    </div>
+    <div class="hood-text-block reveal d2">
+      <div class="sec-label"><div class="sec-label-line"></div><span>Business Bay</span></div>
+      <h2 class="hood-title">Dubai Canal<br><em>Living</em></h2>
+      <div class="hood-divider"></div>
+      <p class="hood-desc">Business Bay has transformed into one of Dubai's most desirable residential and commercial addresses, centred around the scenic Dubai Canal. Home to the Dorchester Collection, Paramount Hotel, and numerous branded residences, it offers a lifestyle of canal-side promenades, fine dining, and proximity to both Downtown and DIFC. The waterfront regeneration continues to drive capital appreciation across the district.</p>
+      <div class="hood-tags">
+        <span class="hood-tag">Dubai Canal Views</span>
+        <span class="hood-tag">Branded Residences</span>
+        <span class="hood-tag">Dorchester Collection</span>
+        <span class="hood-tag">Canal Promenade</span>
+        <span class="hood-tag">Strong Yields</span>
+      </div>
+      <a href="properties.html" class="hood-cta">
+        View Business Bay Properties
+        <svg width="14" height="14" fill="none" viewBox="0 0 14 14"><path d="M2 7h10M7.5 3l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <div class="hood-stats">
+        <div class="hstat"><span class="hstat-n">AED 46M</span><span class="hstat-l">Avg. Penthouse</span></div>
+        <div class="hstat"><span class="hstat-n">AED 8M</span><span class="hstat-l">Entry Level</span></div>
+        <div class="hstat"><span class="hstat-n">8–11%</span><span class="hstat-l">Avg. ROI</span></div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="section-divider" />
+
+  <!-- 6: Dubai Marina -->
+  <div class="hood-section reversed" id="marina">
+    <div class="hood-img-block reveal">
+      <!-- Dubai Marina: Dubai's iconic residential marina with its glittering skyscraper skyline -->
+      <img class="hood-main-img" src="https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=900&q=80&fit=crop&crop=top&auto=format" alt="Dubai Marina Skyline" />
+      <img class="hood-img-accent" src="https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?w=400&q=80&fit=crop&auto=format" alt="Dubai Marina apartment" />
+      <div class="hood-img-count"><span class="n">35</span><span class="l">Properties<br>Available</span></div>
+    </div>
+    <div class="hood-text-block reveal d2">
+      <div class="sec-label"><div class="sec-label-line"></div><span>Dubai Marina</span></div>
+      <h2 class="hood-title">The Ultimate<br><em>Marina</em> Lifestyle</h2>
+      <div class="hood-divider"></div>
+      <p class="hood-desc">Dubai Marina is arguably the world's most spectacular residential marina — a 3.5km waterway lined with gleaming skyscrapers, luxury yachts, and one of Dubai's most vibrant dining and nightlife scenes. The adjacent JBR beach, The Walk promenade, and Ain Dubai on Bluewaters Island make this the epicentre of Dubai's outdoor lifestyle. Marina properties consistently achieve among the city's highest rental yields and occupancy rates.</p>
+      <div class="hood-tags">
+        <span class="hood-tag">Marina Views</span>
+        <span class="hood-tag">JBR Beach Access</span>
+        <span class="hood-tag">The Walk</span>
+        <span class="hood-tag">Yacht Berths</span>
+        <span class="hood-tag">High Yields</span>
+      </div>
+      <a href="properties.html" class="hood-cta">
+        View Marina Properties
+        <svg width="14" height="14" fill="none" viewBox="0 0 14 14"><path d="M2 7h10M7.5 3l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <div class="hood-stats">
+        <div class="hstat"><span class="hstat-n">AED 22M</span><span class="hstat-l">Avg. Apartment</span></div>
+        <div class="hstat"><span class="hstat-n">AED 5M</span><span class="hstat-l">Entry Level</span></div>
+        <div class="hstat"><span class="hstat-n">8–12%</span><span class="hstat-l">Avg. ROI</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MAP TEASER / CTA -->
+<div class="map-teaser">
+  <div class="map-text">
+    <h2>Find Your<br>Perfect <em>Location</em></h2>
+    <p>Not sure which neighbourhood is right for you? Our advisors offer a complimentary location consultation — tailored to your lifestyle, investment goals, and timeline.</p>
+    <a href="index.html#contact" class="btn-gold">
+      Book Location Consultation
+      <svg width="14" height="14" fill="none" viewBox="0 0 14 14"><path d="M2 7h10M7.5 3l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </div>
+  <div class="map-visual">
+    <!-- Stylised Dubai map ornament -->
+    <svg viewBox="0 0 600 340" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Gulf coastline suggestion -->
+      <path d="M0 220 Q100 200 200 210 Q300 220 400 205 Q500 190 600 200" stroke="rgba(181,137,58,.15)" stroke-width="1" fill="none"/>
+      <path d="M0 240 Q150 215 300 225 Q450 235 600 220" stroke="rgba(181,137,58,.1)" stroke-width="1" fill="none"/>
+      <!-- Palm Jumeirah suggestion -->
+      <ellipse cx="160" cy="190" rx="40" ry="18" stroke="rgba(181,137,58,.25)" stroke-width="1" fill="none"/>
+      <line x1="160" y1="172" x2="160" y2="140" stroke="rgba(181,137,58,.25)" stroke-width="1"/>
+      <!-- City markers -->
+      <circle cx="300" cy="160" r="4" fill="#B5893A" opacity=".8"/>
+      <circle cx="160" cy="175" r="4" fill="#B5893A" opacity=".8"/>
+      <circle cx="440" cy="170" r="3" fill="#B5893A" opacity=".5"/>
+      <circle cx="350" cy="155" r="3" fill="#B5893A" opacity=".5"/>
+      <circle cx="250" cy="165" r="3" fill="#B5893A" opacity=".5"/>
+      <!-- Labels -->
+      <text x="308" y="156" fill="rgba(181,137,58,.7)" font-size="9" font-family="'DM Sans'" letter-spacing="2">DOWNTOWN</text>
+      <text x="100" y="170" fill="rgba(181,137,58,.7)" font-size="9" font-family="'DM Sans'" letter-spacing="2">PALM</text>
+      <text x="448" y="166" fill="rgba(181,137,58,.5)" font-size="8" font-family="'DM Sans'" letter-spacing="2">MARINA</text>
+      <text x="356" y="150" fill="rgba(181,137,58,.5)" font-size="8" font-family="'DM Sans'" letter-spacing="2">BAY</text>
+      <!-- Road lines -->
+      <line x1="0" y1="175" x2="600" y2="175" stroke="rgba(181,137,58,.06)" stroke-width="1"/>
+      <line x1="300" y1="0" x2="300" y2="340" stroke="rgba(181,137,58,.06)" stroke-width="1"/>
+      <!-- Decorative grid -->
+      <rect x="1" y="1" width="598" height="338" stroke="rgba(181,137,58,.08)" stroke-width="1" fill="none"/>
+      <text x="16" y="320" fill="rgba(181,137,58,.2)" font-size="8" font-family="'DM Sans'" letter-spacing="3">DUBAI · UNITED ARAB EMIRATES</text>
+    </svg>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft-top">
+    <div>
+      <span class="ft-logo">TOMS <em>Properties</em></span>
+      <p class="ft-tagline">Dubai's premier luxury real estate house, dedicated to exceptional living since 2010.</p>
+      <div class="ft-socials">
+        <a href="#" class="soc"><svg width="15" height="15" fill="none" viewBox="0 0 15 15"><rect x="2" y="2" width="11" height="11" rx="3" stroke="currentColor" stroke-width="1.2"/><circle cx="7.5" cy="7.5" r="2.8" stroke="currentColor" stroke-width="1.2"/><circle cx="11.2" cy="3.8" r=".7" fill="currentColor"/></svg></a>
+        <a href="#" class="soc"><svg width="15" height="15" fill="none" viewBox="0 0 15 15"><rect x="2" y="2" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M5 7v4M5 5v.5M7.5 11V9c0-.83.42-1.5 1.5-1.5s1.5.67 1.5 1.5V11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></a>
+        <a href="#" class="soc"><svg width="15" height="15" fill="none" viewBox="0 0 15 15"><path d="M7.5 2C4.46 2 2 4.46 2 7.5c0 1.12.33 2.16.89 3.04L2 13l2.46-.89A5.48 5.48 0 007.5 13c3.04 0 5.5-2.46 5.5-5.5S10.54 2 7.5 2z" stroke="currentColor" stroke-width="1.2"/></svg></a>
+      </div>
+    </div>
+    <div>
+      <div class="ft-col-h">Navigate</div>
+      <ul class="ft-links">
+        <li><a href="philosophy.html">Our Philosophy</a></li>
+        <li><a href="properties.html">Properties</a></li>
+        <li><a href="neighborhoods.html">Neighborhoods</a></li>
+        <li><a href="index.html#services">Services</a></li>
+        <li><a href="index.html#contact">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="ft-col-h">Locations</div>
+      <ul class="ft-links">
+        <li><a href="#palm-jumeirah">Palm Jumeirah</a></li>
+        <li><a href="#downtown">Downtown Dubai</a></li>
+        <li><a href="#marina">Dubai Marina</a></li>
+        <li><a href="#emirates-hills">Emirates Hills</a></li>
+        <li><a href="#difc">DIFC</a></li>
+        <li><a href="#business-bay">Business Bay</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="ft-col-h">Services</div>
+      <ul class="ft-links">
+        <li><a href="#">Luxury Sales</a></li>
+        <li><a href="#">Investment Advisory</a></li>
+        <li><a href="#">Property Management</a></li>
+        <li><a href="#">Relocation Concierge</a></li>
+        <li><a href="#">Off-Plan Projects</a></li>
+        <li><a href="#">Golden Visa Advisory</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="ft-bot">
+    <div class="ft-copy">© 2026 Toms Properties LLC. RERA Registered. All rights reserved.</div>
+    <div class="ft-legal"><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Cookies</a></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const prog=document.getElementById('ldProg'), pct=document.getElementById('ldPct'), ldr=document.getElementById('loader');
+  let v=0;
+  const t=setInterval(()=>{
+    v+=Math.random()*14+5; if(v>=100){ v=100; clearInterval(t);
+      setTimeout(()=>ldr.classList.add('out'),250);
+    }
+    prog.style.right=(100-v)+'%'; pct.textContent=Math.floor(v)+'%';
+  },45);
+})();
+
+(function(){
+  const dot=document.getElementById('cur-dot'), ring=document.getElementById('cur-ring');
+  let rx=0,ry=0,dx=0,dy=0;
+  document.addEventListener('mousemove',e=>{ dx=e.clientX; dy=e.clientY; dot.style.left=dx+'px'; dot.style.top=dy+'px'; });
+  (function loop(){ rx+=(dx-rx)*.13; ry+=(dy-ry)*.13; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(loop); })();
+  document.querySelectorAll('a,button,.hood-main-img').forEach(el=>{
+    el.addEventListener('mouseenter',()=>document.body.classList.add('cur-lg'));
+    el.addEventListener('mouseleave',()=>document.body.classList.remove('cur-lg'));
+  });
+})();
+
+window.addEventListener('scroll',()=>{ document.getElementById('nav').classList.toggle('scrolled',window.scrollY>60); },{passive:true});
+
+(function(){
+  const io=new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); }}); },{threshold:.1});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+})();
+</script>
+</body>
+</html>

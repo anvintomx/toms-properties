@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Services — Toms Properties Dubai</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=DM+Sans:opsz,wght@9..40,200;9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --gold:#B5893A; --gold-light:#D4AA5A; --gold-pale:#F2E9D8; --gold-dark:#8A6620;
+    --cream:#FAFAF5; --ivory:#F4F0E6; --white:#FFFFFF;
+    --ink:#1C1810; --charcoal:#2E2A22; --muted:#8A8070;
+    --border:rgba(181,137,58,0.18); --border-light:rgba(181,137,58,0.09);
+  }
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;overflow-x:hidden;}
+  body{background:var(--cream);color:var(--ink);font-family:'DM Sans',sans-serif;font-weight:300;overflow-x:hidden;cursor:none;}
+
+  /* CURSOR */
+  #cur-dot{position:fixed;width:7px;height:7px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:opacity .2s;}
+  #cur-ring{position:fixed;width:36px;height:36px;border:1.5px solid rgba(181,137,58,.55);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .35s cubic-bezier(.25,.46,.45,.94),height .35s cubic-bezier(.25,.46,.45,.94),border-color .3s,background .3s;}
+  body.cur-lg #cur-ring{width:56px;height:56px;border-color:rgba(181,137,58,.7);background:rgba(181,137,58,.06);}
+
+  /* LOADER */
+  #loader{position:fixed;inset:0;background:var(--white);z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;transition:opacity .7s,visibility .7s;}
+  #loader.out{opacity:0;visibility:hidden;}
+  .ld-logo{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);}
+  .ld-logo em{color:var(--gold);font-style:normal;}
+  .ld-bar{width:180px;height:1px;background:rgba(181,137,58,.2);position:relative;overflow:hidden;}
+  .ld-prog{position:absolute;inset:0 100% 0 0;background:var(--gold);transition:right .08s linear;}
+  .ld-pct{font-size:11px;letter-spacing:.2em;color:var(--muted);}
+
+  /* NAV */
+  #nav{position:fixed;top:0;left:0;right:0;z-index:900;padding:30px 56px;display:flex;align-items:center;justify-content:space-between;transition:background .4s,padding .35s,box-shadow .4s;}
+  #nav.scrolled{background:rgba(250,250,245,.96);backdrop-filter:blur(18px);padding:16px 56px;box-shadow:0 1px 0 var(--border-light),0 4px 24px rgba(28,24,16,.05);}
+  .nav-logo{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500;letter-spacing:.1em;color:var(--ink);text-transform:uppercase;text-decoration:none;}
+  .nav-logo em{color:var(--gold);font-style:normal;}
+  .nav-links{display:flex;gap:36px;list-style:none;}
+  .nav-links a{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .25s;position:relative;}
+  .nav-links a::after{content:'';position:absolute;bottom:-3px;left:0;width:0;height:1px;background:var(--gold);transition:width .3s cubic-bezier(.25,.46,.45,.94);}
+  .nav-links a:hover,.nav-links a.active{color:var(--gold);}
+  .nav-links a:hover::after,.nav-links a.active::after{width:100%;}
+  .nav-cta{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--white);background:var(--ink);padding:11px 24px;text-decoration:none;transition:background .3s;}
+  .nav-cta:hover{background:var(--gold);}
+
+  /* HERO */
+  .page-hero{height:560px;position:relative;overflow:hidden;display:flex;align-items:flex-end;}
+  .page-hero-bg{position:absolute;inset:0;background-size:cover;background-position:center 40%;}
+  .page-hero-grad{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(28,24,16,.25) 0%,rgba(28,24,16,.6) 60%,rgba(28,24,16,.85) 100%);}
+  .page-hero-content{position:relative;z-index:2;padding:0 56px 72px;color:var(--white);}
+  .page-hero-label{display:inline-flex;align-items:center;gap:14px;margin-bottom:20px;}
+  .page-hero-label-line{width:32px;height:1px;background:var(--gold);}
+  .page-hero-label span{font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);}
+  .page-hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(52px,7vw,96px);font-weight:300;letter-spacing:-.03em;line-height:.9;color:var(--white);}
+  .page-hero-title em{font-style:italic;color:var(--gold);}
+  .page-hero-subtitle{font-size:14px;line-height:1.85;color:rgba(255,255,255,.65);margin-top:22px;max-width:480px;}
+
+  /* BREADCRUMB */
+  .breadcrumb{background:var(--white);border-bottom:1px solid var(--border-light);padding:14px 56px;display:flex;align-items:center;gap:10px;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);}
+  .breadcrumb a{color:var(--muted);text-decoration:none;transition:color .2s;}
+  .breadcrumb a:hover{color:var(--gold);}
+  .breadcrumb .sep{color:var(--border);}
+  .breadcrumb .cur{color:var(--gold);}
+
+  /* SECTION COMMONS */
+  .sec-label{display:inline-flex;align-items:center;gap:14px;margin-bottom:20px;}
+  .sec-label-line{width:32px;height:1px;background:var(--gold);}
+  .sec-label span{font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);}
+  .sec-title{font-family:'Cormorant Garamond',serif;font-size:clamp(40px,5vw,68px);font-weight:300;letter-spacing:-.03em;line-height:.95;color:var(--ink);}
+  .sec-title em{font-style:italic;color:var(--gold);}
+  .gold-hr{width:48px;height:1px;background:linear-gradient(90deg,var(--gold),transparent);margin:28px 0;}
+
+  /* INTRO */
+  #intro{padding:100px 56px 80px;display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:start;background:var(--white);}
+  .intro-body{font-size:15px;line-height:2;color:var(--muted);margin-bottom:18px;}
+  .intro-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border-light);margin-top:48px;}
+  .istat{background:var(--cream);padding:32px 28px;text-align:center;}
+  .istat-n{font-family:'Cormorant Garamond',serif;font-size:44px;font-weight:300;color:var(--gold);display:block;line-height:1;}
+  .istat-l{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);display:block;margin-top:6px;}
+  .intro-img{width:100%;height:480px;object-fit:cover;display:block;box-shadow:0 32px 80px rgba(28,24,16,.12);}
+
+  /* SERVICES GRID */
+  #services-main{padding:100px 56px;background:var(--cream);}
+  .svc-grid-full{margin-top:64px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;}
+  .svc-card{background:var(--white);padding:52px 40px 44px;position:relative;overflow:hidden;transition:box-shadow .35s,transform .35s;}
+  .svc-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),transparent);transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.25,.46,.45,.94);}
+  .svc-card:hover{box-shadow:0 16px 64px rgba(28,24,16,.1);transform:translateY(-4px);}
+  .svc-card:hover::before{transform:scaleX(1);}
+  .svc-num{font-family:'Cormorant Garamond',serif;font-size:64px;font-weight:300;color:rgba(181,137,58,.1);line-height:1;margin-bottom:16px;}
+  .svc-icon{width:44px;height:44px;color:var(--gold);margin-bottom:28px;}
+  .svc-name{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:400;color:var(--ink);margin-bottom:14px;line-height:1.2;}
+  .svc-desc{font-size:13.5px;line-height:1.9;color:var(--muted);margin-bottom:28px;}
+  .svc-features{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:32px;}
+  .svc-features li{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--muted);}
+  .svc-features li::before{content:'';width:5px;height:5px;background:var(--gold);border-radius:50%;flex-shrink:0;}
+  .svc-link{display:inline-flex;align-items:center;gap:10px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);text-decoration:none;transition:gap .25s;}
+  .svc-link:hover{gap:16px;}
+
+  /* PROCESS */
+  #process{padding:100px 56px;background:var(--ink);color:var(--white);}
+  .process-header{text-align:center;margin-bottom:80px;}
+  .process-header .sec-label span{color:var(--gold);}
+  .process-header .sec-title{color:var(--white);}
+  .process-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;position:relative;}
+  .process-steps::before{content:'';position:absolute;top:44px;left:10%;right:10%;height:1px;background:rgba(181,137,58,.25);}
+  .process-step{text-align:center;padding:0 16px;position:relative;}
+  .step-circle{width:88px;height:88px;border:1px solid rgba(181,137,58,.35);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 28px;background:var(--ink);position:relative;z-index:1;transition:border-color .3s,background .3s;}
+  .step-circle:hover{border-color:var(--gold);background:rgba(181,137,58,.08);}
+  .step-n{font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--gold);}
+  .step-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;color:var(--white);margin-bottom:10px;line-height:1.2;}
+  .step-desc{font-size:12px;line-height:1.8;color:rgba(255,255,255,.45);}
+
+  /* WHY US */
+  #why{padding:100px 56px;background:var(--white);display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:center;}
+  .why-img-wrap{position:relative;}
+  .why-img{width:100%;height:540px;object-fit:cover;display:block;}
+  .why-float{position:absolute;bottom:-32px;right:-32px;background:var(--ink);padding:36px 40px;width:260px;}
+  .why-float-n{font-family:'Cormorant Garamond',serif;font-size:52px;color:var(--gold);display:block;line-height:1;}
+  .why-float-l{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-top:6px;display:block;}
+  .why-points{display:flex;flex-direction:column;gap:28px;margin-top:40px;}
+  .why-point{display:flex;gap:20px;align-items:flex-start;}
+  .why-point-num{font-family:'Cormorant Garamond',serif;font-size:32px;color:var(--gold);line-height:1;flex-shrink:0;width:32px;}
+  .why-point-title{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--ink);margin-bottom:6px;}
+  .why-point-text{font-size:13px;line-height:1.85;color:var(--muted);}
+
+  /* CTA */
+  #cta{position:relative;height:400px;display:flex;align-items:center;overflow:hidden;}
+  .cta-bg{position:absolute;inset:0;background-image:url('https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1920&q=85&fit=crop&auto=format');background-size:cover;background-position:center;}
+  .cta-overlay{position:absolute;inset:0;background:rgba(28,24,16,.78);}
+  .cta-content{position:relative;z-index:2;text-align:center;width:100%;padding:0 56px;}
+  .cta-title{font-family:'Cormorant Garamond',serif;font-size:clamp(38px,5vw,68px);font-weight:300;color:var(--white);letter-spacing:-.02em;margin-bottom:16px;}
+  .cta-title em{font-style:italic;color:var(--gold);}
+  .cta-sub{font-size:14px;color:rgba(255,255,255,.55);margin-bottom:44px;}
+  .cta-btns{display:flex;gap:18px;justify-content:center;align-items:center;}
+  .btn-gold{display:inline-flex;align-items:center;gap:12px;background:var(--gold);color:var(--white);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;padding:16px 36px;text-decoration:none;transition:background .3s,transform .15s;}
+  .btn-gold:hover{background:var(--gold-light);transform:translateY(-1px);}
+  .btn-white-outline{display:inline-flex;align-items:center;gap:10px;color:var(--white);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.3);padding-bottom:2px;transition:color .25s,border-color .25s,gap .25s;}
+  .btn-white-outline:hover{color:var(--gold);border-color:var(--gold);gap:16px;}
+
+  /* FOOTER */
+  footer{background:var(--ink);color:rgba(250,250,245,.55);padding:80px 56px 36px;}
+  .ft-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:56px;padding-bottom:56px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:36px;}
+  .ft-logo{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:400;letter-spacing:.08em;color:var(--white);text-transform:uppercase;margin-bottom:14px;display:block;}
+  .ft-logo em{color:var(--gold);font-style:normal;}
+  .ft-tagline{font-size:12.5px;line-height:1.9;color:rgba(250,250,245,.35);max-width:230px;margin-bottom:28px;}
+  .ft-socials{display:flex;gap:10px;}
+  .soc{width:34px;height:34px;border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;color:rgba(250,250,245,.35);text-decoration:none;transition:border-color .25s,color .25s;}
+  .soc:hover{border-color:var(--gold);color:var(--gold);}
+  .ft-col-h{font-size:9.5px;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:22px;}
+  .ft-links{list-style:none;display:flex;flex-direction:column;gap:12px;}
+  .ft-links a{font-size:12.5px;color:rgba(250,250,245,.35);text-decoration:none;transition:color .25s;}
+  .ft-links a:hover{color:var(--gold);}
+  .ft-bot{display:flex;justify-content:space-between;align-items:center;}
+  .ft-copy{font-size:10.5px;color:rgba(250,250,245,.2);}
+  .ft-legal{display:flex;gap:22px;}
+  .ft-legal a{font-size:10.5px;color:rgba(250,250,245,.2);text-decoration:none;transition:color .25s;}
+  .ft-legal a:hover{color:var(--gold);}
+
+  /* REVEAL */
+  .reveal{opacity:0;transform:translateY(36px);transition:opacity .85s cubic-bezier(.16,1,.3,1),transform .85s cubic-bezier(.16,1,.3,1);}
+  .reveal.visible{opacity:1;transform:none;}
+  .d1{transition-delay:.1s;}.d2{transition-delay:.2s;}.d3{transition-delay:.3s;}.d4{transition-delay:.4s;}.d5{transition-delay:.5s;}
+
+  /* KEYFRAMES */
+  @keyframes fadeUp{to{opacity:1;transform:translateY(0);}}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* RESPONSIVE */
+  @media(max-width:1100px){
+    #nav{padding:20px 24px;} #nav.scrolled{padding:14px 24px;}
+    .nav-links{display:none;}
+    .page-hero-content,.breadcrumb{padding-left:24px;padding-right:24px;}
+    #intro,#why{grid-template-columns:1fr;gap:48px;padding:60px 24px;}
+    .intro-img,.why-img{height:320px;}
+    .why-float{display:none;}
+    #services-main,#process{padding:60px 24px;}
+    .svc-grid-full{grid-template-columns:1fr 1fr;}
+    .process-steps{grid-template-columns:1fr 1fr;gap:40px;}
+    .process-steps::before{display:none;}
+    #cta{padding:0 24px;}
+    .cta-btns{flex-direction:column;}
+    footer{padding:60px 24px 30px;}
+    .ft-top{grid-template-columns:1fr 1fr;gap:36px;}
+  }
+  @media(max-width:640px){
+    .svc-grid-full{grid-template-columns:1fr;}
+    .process-steps{grid-template-columns:1fr;}
+    .intro-stats{grid-template-columns:1fr;}
+    .ft-top{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="ld-logo">TOMS <em>Properties</em></div>
+  <div class="ld-bar"><div class="ld-prog" id="ldProg"></div></div>
+  <div class="ld-pct" id="ldPct">0%</div>
+</div>
+
+<!-- CURSOR -->
+<div id="cur-dot"></div>
+<div id="cur-ring"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="index.html" class="nav-logo">TOMS <em>Properties</em></a>
+  <ul class="nav-links">
+    <li><a href="philosophy.html">Philosophy</a></li>
+    <li><a href="properties.html">Properties</a></li>
+    <li><a href="neighborhoods.html">Locations</a></li>
+    <li><a href="services.html" class="active">Services</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <a href="consultation.html" class="nav-cta">Book Consultation</a>
+</nav>
+
+<!-- HERO -->
+<div class="page-hero">
+  <div class="page-hero-bg" style="background-image:url('https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=1920&q=85&fit=crop&auto=format');"></div>
+  <div class="page-hero-grad"></div>
+  <div class="page-hero-content">
+    <div class="page-hero-label"><div class="page-hero-label-line"></div><span>Full-Spectrum Expertise</span></div>
+    <h1 class="page-hero-title">Our <em>Services</em></h1>
+    <p class="page-hero-subtitle">Every dimension of Dubai luxury real estate — from first viewing to long-term portfolio management.</p>
+  </div>
+</div>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+  <a href="index.html">Home</a>
+  <span class="sep">—</span>
+  <span class="cur">Services</span>
+</div>
+
+<!-- INTRO -->
+<section id="intro">
+  <div>
+    <div class="sec-label reveal"><div class="sec-label-line"></div><span>What We Do</span></div>
+    <h2 class="sec-title reveal d1">White-Glove<br><em>Service</em><br>At Every Step</h2>
+    <div class="gold-hr reveal d2"></div>
+    <p class="intro-body reveal d2">For over fourteen years, Toms Properties has provided a suite of services that goes far beyond the transaction. We are advisors, concierges, and long-term partners to Dubai's most discerning property owners and investors.</p>
+    <p class="intro-body reveal d3">Whether you are acquiring your first Dubai residence or expanding a multi-property portfolio, our specialists bring market intelligence, discretion, and unmatched local expertise to every engagement.</p>
+    <div class="intro-stats reveal d3">
+      <div class="istat"><span class="istat-n">AED 4.2B+</span><span class="istat-l">Total Transaction Value</span></div>
+      <div class="istat"><span class="istat-n">850+</span><span class="istat-l">Properties Facilitated</span></div>
+      <div class="istat"><span class="istat-n">98%</span><span class="istat-l">Client Retention Rate</span></div>
+    </div>
+  </div>
+  <div class="reveal d2">
+    <img class="intro-img" src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=900&q=85&fit=crop&auto=format" alt="Dubai Luxury Interior" />
+  </div>
+</section>
+
+<!-- SERVICES GRID -->
+<section id="services-main">
+  <div style="text-align:center;max-width:680px;margin:0 auto 0;">
+    <div class="sec-label reveal" style="justify-content:center;"><div class="sec-label-line"></div><span>Our Offerings</span></div>
+    <h2 class="sec-title reveal d1">Six Pillars of<br><em>Excellence</em></h2>
+  </div>
+
+  <div class="svc-grid-full">
+
+    <div class="svc-card reveal">
+      <div class="svc-num">01</div>
+      <svg class="svc-icon" viewBox="0 0 44 44" fill="none"><path d="M7 19L22 7l15 12v18H7V19z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><rect x="16" y="30" width="12" height="13" stroke="currentColor" stroke-width="1.4"/></svg>
+      <div class="svc-name">Luxury Sales</div>
+      <p class="svc-desc">Exclusive access to Dubai's most prestigious properties — many before they reach the open market. We represent both buyers and sellers of ultra-premium real estate with full discretion.</p>
+      <ul class="svc-features">
+        <li>Off-market and pre-launch inventory</li>
+        <li>Qualified buyer matching</li>
+        <li>Negotiation and deal structuring</li>
+        <li>Full transaction management</li>
+      </ul>
+      <a href="properties.html" class="svc-link">Browse Properties <svg width="13" height="13" fill="none" viewBox="0 0 13 13"><path d="M2 6.5h9M6.5 2.5l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+
+    <div class="svc-card reveal d1">
+      <div class="svc-num">02</div>
+      <svg class="svc-icon" viewBox="0 0 44 44" fill="none"><circle cx="22" cy="22" r="16" stroke="currentColor" stroke-width="1.4"/><path d="M22 11v11l7 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      <div class="svc-name">Investment Advisory</div>
+      <p class="svc-desc">Data-driven insight on Dubai's highest-yield districts, ROI projections, and strategic portfolio growth. We help investors identify the right opportunities at the right time.</p>
+      <ul class="svc-features">
+        <li>Yield analysis by district and asset class</li>
+        <li>Portfolio diversification strategy</li>
+        <li>Market timing and entry points</li>
+        <li>Capital appreciation forecasting</li>
+      </ul>
+      <a href="consultation.html" class="svc-link">Book Advisory Session <svg width="13" height="13" fill="none" viewBox="0 0 13 13"><path d="M2 6.5h9M6.5 2.5l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+
+    <div class="svc-card reveal d2">
+      <div class="svc-num">03</div>
+      <svg class="svc-icon" viewBox="0 0 44 44" fill="none"><path d="M10 38V18l12-8 12 8v20" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><rect x="17" y="26" width="10" height="12" stroke="currentColor" stroke-width="1.4"/></svg>
+      <div class="svc-name">Property Management</div>
+      <p class="svc-desc">White-glove care for your asset — tenant sourcing, maintenance, and detailed financial reporting. We maximise occupancy and preserve property value so you don't have to.</p>
+      <ul class="svc-features">
+        <li>Premium tenant sourcing and vetting</li>
+        <li>Rent collection and arrears management</li>
+        <li>Maintenance coordination</li>
+        <li>Monthly financial statements</li>
+      </ul>
+      <a href="contact.html" class="svc-link">Enquire Now <svg width="13" height="13" fill="none" viewBox="0 0 13 13"><path d="M2 6.5h9M6.5 2.5l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+
+    <div class="svc-card reveal">
+      <div class="svc-num">04</div>
+      <svg class="svc-icon" viewBox="0 0 44 44" fill="none"><path d="M22 4L4 18h36L22 4z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><rect x="10" y="18" width="24" height="20" stroke="currentColor" stroke-width="1.4"/><path d="M17 38V28h10v10" stroke="currentColor" stroke-width="1.4"/></svg>
+      <div class="svc-name">Relocation Concierge</div>
+      <p class="svc-desc">Seamless transition for international buyers — visas, banking, schools, and lifestyle setup handled for you. We make moving to Dubai effortless from day one.</p>
+      <ul class="svc-features">
+        <li>UAE Golden Visa facilitation</li>
+        <li>Banking and financial setup</li>
+        <li>School and education guidance</li>
+        <li>Lifestyle and community orientation</li>
+      </ul>
+      <a href="consultation.html" class="svc-link">Plan Your Move <svg width="13" height="13" fill="none" viewBox="0 0 13 13"><path d="M2 6.5h9M6.5 2.5l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+
+    <div class="svc-card reveal d1">
+      <div class="svc-num">05</div>
+      <svg class="svc-icon" viewBox="0 0 44 44" fill="none"><rect x="6" y="10" width="32" height="26" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M6 18h32M14 10v8M30 10v8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="16" cy="28" r="2" fill="currentColor"/><circle cx="22" cy="28" r="2" fill="currentColor"/><circle cx="28" cy="28" r="2" fill="currentColor"/></svg>
+      <div class="svc-name">Off-Plan Acquisitions</div>
+      <p class="svc-desc">Direct access to Dubai's most anticipated off-plan projects from Emaar, Nakheel, Meraas, and boutique developers. Secure units at launch prices with flexible payment plans.</p>
+      <ul class="svc-features">
+        <li>Priority allocation from top developers</li>
+        <li>Payment plan structuring</li>
+        <li>Construction milestone monitoring</li>
+        <li>Handover and snagging support</li>
+      </ul>
+      <a href="contact.html" class="svc-link">View Off-Plan Projects <svg width="13" height="13" fill="none" viewBox="0 0 13 13"><path d="M2 6.5h9M6.5 2.5l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+
+    <div class="svc-card reveal d2">
+      <div class="svc-num">06</div>
+      <svg class="svc-icon" viewBox="0 0 44 44" fill="none"><path d="M22 6l3.5 7.5 8 1-6 5.5 1.5 8L22 24l-7 4 1.5-8-6-5.5 8-1L22 6z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 36h28" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      <div class="svc-name">Golden Visa Advisory</div>
+      <p class="svc-desc">Navigate the UAE's property-linked Golden Visa programme with expert guidance. Qualify for a 10-year residency through strategic real estate investment in Dubai.</p>
+      <ul class="svc-features">
+        <li>Eligibility assessment and planning</li>
+        <li>Investment structuring for visa qualification</li>
+        <li>Application support and documentation</li>
+        <li>Family inclusion and dependant visas</li>
+      </ul>
+      <a href="consultation.html" class="svc-link">Get Visa Guidance <svg width="13" height="13" fill="none" viewBox="0 0 13 13"><path d="M2 6.5h9M6.5 2.5l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="process-header">
+    <div class="sec-label reveal" style="justify-content:center;"><div class="sec-label-line"></div><span>How We Work</span></div>
+    <h2 class="sec-title reveal d1">Our <em>Process</em></h2>
+    <p style="font-size:14px;color:rgba(255,255,255,.45);margin-top:18px;max-width:520px;margin-left:auto;margin-right:auto;line-height:1.85;" class="reveal d2">From first contact to long-term partnership — a refined journey designed around your goals.</p>
+  </div>
+  <div class="process-steps">
+    <div class="process-step reveal">
+      <div class="step-circle"><span class="step-n">01</span></div>
+      <div class="step-title">Initial Consultation</div>
+      <p class="step-desc">We learn your goals, timeline, and preferences — buying, investing, or relocating.</p>
+    </div>
+    <div class="process-step reveal d1">
+      <div class="step-circle"><span class="step-n">02</span></div>
+      <div class="step-title">Market Intelligence</div>
+      <p class="step-desc">Our research team identifies matching opportunities, including off-market inventory.</p>
+    </div>
+    <div class="process-step reveal d2">
+      <div class="step-circle"><span class="step-n">03</span></div>
+      <div class="step-title">Curated Viewings</div>
+      <p class="step-desc">Private property tours, arranged at your schedule — never rushed, always exclusive.</p>
+    </div>
+    <div class="process-step reveal d3">
+      <div class="step-circle"><span class="step-n">04</span></div>
+      <div class="step-title">Negotiation & Deal</div>
+      <p class="step-desc">We negotiate on your behalf and manage all documentation through to completion.</p>
+    </div>
+    <div class="process-step reveal d4">
+      <div class="step-circle"><span class="step-n">05</span></div>
+      <div class="step-title">Ongoing Partnership</div>
+      <p class="step-desc">Post-transaction management, visa support, and long-term portfolio advisory.</p>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section id="why">
+  <div class="why-img-wrap reveal">
+    <img class="why-img" src="https://images.unsplash.com/photo-1560448204-603b3fc33ddc?w=900&q=85&fit=crop&auto=format" alt="DIFC Dubai" />
+    <div class="why-float">
+      <span class="why-float-n">14+</span>
+      <span class="why-float-l">Years of Dubai<br>Market Leadership</span>
+    </div>
+  </div>
+  <div>
+    <div class="sec-label reveal"><div class="sec-label-line"></div><span>Why Toms Properties</span></div>
+    <h2 class="sec-title reveal d1">The Standard<br><em>Others</em> Aspire To</h2>
+    <div class="gold-hr reveal d2"></div>
+    <div class="why-points reveal d2">
+      <div class="why-point">
+        <span class="why-point-num">I</span>
+        <div>
+          <div class="why-point-title">Unmatched Market Access</div>
+          <p class="why-point-text">Decades of developer and owner relationships give us access to inventory that simply never appears publicly.</p>
+        </div>
+      </div>
+      <div class="why-point">
+        <span class="why-point-num">II</span>
+        <div>
+          <div class="why-point-title">Absolute Discretion</div>
+          <p class="why-point-text">Every engagement is handled with complete confidentiality. Many of our clients are UHNW individuals for whom privacy is paramount.</p>
+        </div>
+      </div>
+      <div class="why-point">
+        <span class="why-point-num">III</span>
+        <div>
+          <div class="why-point-title">End-to-End Capability</div>
+          <p class="why-point-text">From sourcing through to visa, management, and exit — we handle every component so your experience is seamless.</p>
+        </div>
+      </div>
+      <div class="why-point">
+        <span class="why-point-num">IV</span>
+        <div>
+          <div class="why-point-title">RERA Certified & Regulated</div>
+          <p class="why-point-text">Fully licensed by Dubai's Real Estate Regulatory Authority, operating at the highest standards of transparency and compliance.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="cta-bg"></div>
+  <div class="cta-overlay"></div>
+  <div class="cta-content reveal">
+    <h2 class="cta-title">Ready to Begin<br>Your <em>Journey</em>?</h2>
+    <p class="cta-sub">Our specialists are available around the clock for private consultations.</p>
+    <div class="cta-btns">
+      <a href="consultation.html" class="btn-gold">Book a Consultation <svg width="13" height="13" fill="none" viewBox="0 0 13 13"><path d="M2 6.5h9M6.5 2.5l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a href="contact.html" class="btn-white-outline">Get In Touch <svg width="13" height="13" fill="none" viewBox="0 0 13 13"><path d="M2 6.5h9M6.5 2.5l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft-top">
+    <div>
+      <span class="ft-logo">TOMS <em>Properties</em></span>
+      <p class="ft-tagline">Dubai's premier luxury real estate house, dedicated to exceptional living since 2010.</p>
+      <div class="ft-socials">
+        <a href="#" class="soc"><svg width="15" height="15" fill="none" viewBox="0 0 15 15"><rect x="2" y="2" width="11" height="11" rx="3" stroke="currentColor" stroke-width="1.2"/><circle cx="7.5" cy="7.5" r="2.8" stroke="currentColor" stroke-width="1.2"/><circle cx="11.2" cy="3.8" r=".7" fill="currentColor"/></svg></a>
+        <a href="#" class="soc"><svg width="15" height="15" fill="none" viewBox="0 0 15 15"><rect x="2" y="2" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M5 7v4M5 5v.5M7.5 11V9c0-.83.42-1.5 1.5-1.5s1.5.67 1.5 1.5V11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></a>
+        <a href="#" class="soc"><svg width="15" height="15" fill="none" viewBox="0 0 15 15"><path d="M7.5 2C4.46 2 2 4.46 2 7.5c0 1.12.33 2.16.89 3.04L2 13l2.46-.89A5.48 5.48 0 007.5 13c3.04 0 5.5-2.46 5.5-5.5S10.54 2 7.5 2z" stroke="currentColor" stroke-width="1.2"/></svg></a>
+        <a href="#" class="soc"><svg width="15" height="15" fill="none" viewBox="0 0 15 15"><path d="M3 3l9 9M12 3L3 12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></a>
+      </div>
+    </div>
+    <div>
+      <div class="ft-col-h">Navigate</div>
+      <ul class="ft-links">
+        <li><a href="philosophy.html">Our Philosophy</a></li>
+        <li><a href="properties.html">Properties</a></li>
+        <li><a href="neighborhoods.html">Neighborhoods</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="ft-col-h">Locations</div>
+      <ul class="ft-links">
+        <li><a href="neighborhoods.html#palm-jumeirah">Palm Jumeirah</a></li>
+        <li><a href="neighborhoods.html#downtown">Downtown Dubai</a></li>
+        <li><a href="neighborhoods.html#marina">Dubai Marina</a></li>
+        <li><a href="neighborhoods.html#emirates-hills">Emirates Hills</a></li>
+        <li><a href="neighborhoods.html#difc">DIFC</a></li>
+        <li><a href="neighborhoods.html#business-bay">Business Bay</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="ft-col-h">Services</div>
+      <ul class="ft-links">
+        <li><a href="services.html">Luxury Sales</a></li>
+        <li><a href="services.html">Investment Advisory</a></li>
+        <li><a href="services.html">Property Management</a></li>
+        <li><a href="services.html">Relocation Concierge</a></li>
+        <li><a href="services.html">Off-Plan Projects</a></li>
+        <li><a href="services.html">Golden Visa Advisory</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="ft-bot">
+    <div class="ft-copy">© 2026 Toms Properties LLC. RERA Registered. All rights reserved.</div>
+    <div class="ft-legal"><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Cookies</a></div>
+  </div>
+</footer>
+
+<script>
+// LOADER
+(function(){
+  const prog=document.getElementById('ldProg'),pct=document.getElementById('ldPct'),ldr=document.getElementById('loader');
+  let v=0;
+  const t=setInterval(()=>{
+    v+=Math.random()*9+2;if(v>=100){v=100;clearInterval(t);setTimeout(()=>ldr.classList.add('out'),350);}
+    prog.style.right=(100-v)+'%';pct.textContent=Math.floor(v)+'%';
+  },55);
+})();
+
+// CURSOR
+(function(){
+  const dot=document.getElementById('cur-dot'),ring=document.getElementById('cur-ring');
+  let rx=0,ry=0,dx=0,dy=0;
+  document.addEventListener('mousemove',e=>{dx=e.clientX;dy=e.clientY;dot.style.left=dx+'px';dot.style.top=dy+'px';});
+  (function loop(){rx+=(dx-rx)*.13;ry+=(dy-ry)*.13;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop);})();
+  document.querySelectorAll('a,button,.svc-card,.step-circle').forEach(el=>{
+    el.addEventListener('mouseenter',()=>document.body.classList.add('cur-lg'));
+    el.addEventListener('mouseleave',()=>document.body.classList.remove('cur-lg'));
+  });
+})();
+
+// NAV SCROLL
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',window.scrollY>60),{passive:true});
+
+// REVEAL
+(function(){
+  const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target);}}),{threshold:.1});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+})();
+</script>
+</body>
+</html>

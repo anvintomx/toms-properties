@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Contact — Toms Properties Dubai</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=DM+Sans:opsz,wght@9..40,200;9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --gold:#B5893A;--gold-light:#D4AA5A;--gold-pale:#F2E9D8;--gold-dark:#8A6620;
+    --cream:#FAFAF5;--ivory:#F4F0E6;--white:#FFFFFF;
+    --ink:#1C1810;--charcoal:#2E2A22;--muted:#8A8070;
+    --border:rgba(181,137,58,0.18);--border-light:rgba(181,137,58,0.09);
+  }
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;overflow-x:hidden;}
+  body{background:var(--cream);color:var(--ink);font-family:'DM Sans',sans-serif;font-weight:300;overflow-x:hidden;cursor:none;}
+
+  /* CURSOR */
+  #cur-dot{position:fixed;width:7px;height:7px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:opacity .2s;}
+  #cur-ring{position:fixed;width:36px;height:36px;border:1.5px solid rgba(181,137,58,.55);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .35s cubic-bezier(.25,.46,.45,.94),height .35s cubic-bezier(.25,.46,.45,.94),border-color .3s,background .3s;}
+  body.cur-lg #cur-ring{width:56px;height:56px;border-color:rgba(181,137,58,.7);background:rgba(181,137,58,.06);}
+
+  /* LOADER */
+  #loader{position:fixed;inset:0;background:var(--white);z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;transition:opacity .7s,visibility .7s;}
+  #loader.out{opacity:0;visibility:hidden;}
+  .ld-logo{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);}
+  .ld-logo em{color:var(--gold);font-style:normal;}
+  .ld-bar{width:180px;height:1px;background:rgba(181,137,58,.2);position:relative;overflow:hidden;}
+  .ld-prog{position:absolute;inset:0 100% 0 0;background:var(--gold);transition:right .08s linear;}
+  .ld-pct{font-size:11px;letter-spacing:.2em;color:var(--muted);}
+
+  /* NAV */
+  #nav{position:fixed;top:0;left:0;right:0;z-index:900;padding:30px 56px;display:flex;align-items:center;justify-content:space-between;transition:background .4s,padding .35s,box-shadow .4s;}
+  #nav.scrolled{background:rgba(250,250,245,.96);backdrop-filter:blur(18px);padding:16px 56px;box-shadow:0 1px 0 var(--border-light),0 4px 24px rgba(28,24,16,.05);}
+  .nav-logo{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500;letter-spacing:.1em;color:var(--ink);text-transform:uppercase;text-decoration:none;}
+  .nav-logo em{color:var(--gold);font-style:normal;}
+  .nav-links{display:flex;gap:36px;list-style:none;}
+  .nav-links a{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .25s;position:relative;}
+  .nav-links a::after{content:'';position:absolute;bottom:-3px;left:0;width:0;height:1px;background:var(--gold);transition:width .3s cubic-bezier(.25,.46,.45,.94);}
+  .nav-links a:hover,.nav-links a.active{color:var(--gold);}
+  .nav-links a:hover::after,.nav-links a.active::after{width:100%;}
+  .nav-cta{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--white);background:var(--ink);padding:11px 24px;text-decoration:none;transition:background .3s;}
+  .nav-cta:hover{background:var(--gold);}
+
+  /* PAGE HERO */
+  .page-hero{height:480px;position:relative;overflow:hidden;display:flex;align-items:flex-end;}
+  .page-hero-bg{position:absolute;inset:0;background-size:cover;background-position:center;}
+  .page-hero-grad{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(28,24,16,.2) 0%,rgba(28,24,16,.55) 55%,rgba(28,24,16,.82) 100%);}
+  .page-hero-content{position:relative;z-index:2;padding:0 56px 72px;}
+  .page-hero-label{display:inline-flex;align-items:center;gap:14px;margin-bottom:20px;}
+  .page-hero-label-line{width:32px;height:1px;background:var(--gold);}
+  .page-hero-label span{font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);}
+  .page-hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(52px,7vw,96px);font-weight:300;letter-spacing:-.03em;line-height:.9;color:var(--white);}
+  .page-hero-title em{font-style:italic;color:var(--gold);}
+  .page-hero-subtitle{font-size:14px;line-height:1.85;color:rgba(255,255,255,.6);margin-top:18px;max-width:440px;}
+
+  /* BREADCRUMB */
+  .breadcrumb{background:var(--white);border-bottom:1px solid var(--border-light);padding:14px 56px;display:flex;align-items:center;gap:10px;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);}
+  .breadcrumb a{color:var(--muted);text-decoration:none;transition:color .2s;}
+  .breadcrumb a:hover{color:var(--gold);}
+  .breadcrumb .sep{color:var(--border);}
+  .breadcrumb .cur{color:var(--gold);}
+
+  /* SEC COMMONS */
+  .sec-label{display:inline-flex;align-items:center;gap:14px;margin-bottom:20px;}
+  .sec-label-line{width:32px;height:1px;background:var(--gold);}
+  .sec-label span{font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);}
+  .sec-title{font-family:'Cormorant Garamond',serif;font-size:clamp(38px,4.5vw,60px);font-weight:300;letter-spacing:-.03em;line-height:.95;color:var(--ink);}
+  .sec-title em{font-style:italic;color:var(--gold);}
+  .gold-hr{width:48px;height:1px;background:linear-gradient(90deg,var(--gold),transparent);margin:28px 0;}
+
+  /* CONTACT MAIN */
+  #contact-main{padding:100px 56px;display:grid;grid-template-columns:1fr 1.4fr;gap:80px;align-items:start;background:var(--white);}
+
+  /* LEFT INFO */
+  .contact-intro{font-size:14px;line-height:1.95;color:var(--muted);margin-bottom:48px;max-width:380px;}
+  .contact-card{display:flex;align-items:flex-start;gap:20px;padding:28px 0;border-bottom:1px solid var(--border-light);}
+  .contact-card:first-of-type{border-top:1px solid var(--border-light);}
+  .c-icon-box{width:48px;height:48px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--gold);}
+  .c-info strong{display:block;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:400;margin-bottom:5px;}
+  .c-info a,.c-info span{display:block;font-size:14px;color:var(--ink);text-decoration:none;line-height:1.7;transition:color .2s;}
+  .c-info a:hover{color:var(--gold);}
+  .c-info .sub{font-size:12px;color:var(--muted);margin-top:2px;}
+
+  /* HOURS */
+  .hours-block{margin-top:44px;}
+  .hours-title{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--ink);margin-bottom:20px;}
+  .hours-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border-light);}
+  .hours-row:first-of-type{border-top:1px solid var(--border-light);}
+  .hours-day{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+  .hours-time{font-size:13px;color:var(--ink);}
+  .hours-time.always{color:var(--gold);}
+
+  /* SOCIAL ROW */
+  .social-row{display:flex;gap:12px;margin-top:40px;}
+  .soc-lg{width:44px;height:44px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:none;transition:border-color .25s,color .25s,background .25s;}
+  .soc-lg:hover{border-color:var(--gold);color:var(--gold);}
+
+  /* FORM */
+  .cform{display:flex;flex-direction:column;gap:18px;}
+  .form-title{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:300;color:var(--ink);margin-bottom:8px;}
+  .form-sub{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:24px;}
+  .frow{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .fg{display:flex;flex-direction:column;gap:7px;}
+  .flabel{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);}
+  .finput,.fsel,.ftxt{background:var(--cream);border:1px solid var(--border-light);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:13px;padding:13px 16px;outline:none;appearance:none;-webkit-appearance:none;transition:border-color .25s,box-shadow .25s;width:100%;}
+  .finput::placeholder,.ftxt::placeholder{color:rgba(138,128,112,.45);}
+  .finput:focus,.fsel:focus,.ftxt:focus{border-color:rgba(181,137,58,.45);box-shadow:0 0 0 3px rgba(181,137,58,.07);}
+  .fsel option{background:var(--white);}
+  .ftxt{resize:none;height:130px;line-height:1.7;}
+  .fsub{display:inline-flex;align-items:center;gap:12px;background:var(--ink);color:var(--white);font-family:'DM Sans',sans-serif;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;padding:17px 36px;border:none;cursor:pointer;align-self:flex-start;transition:background .3s,transform .15s;}
+  .fsub:hover{background:var(--gold);transform:translateY(-1px);}
+  .fsub:active{transform:none;}
+
+  /* MAP SECTION */
+  #map-section{background:var(--cream);padding:80px 56px;}
+  .map-wrap{display:grid;grid-template-columns:1fr 1.6fr;gap:56px;align-items:center;}
+  .map-placeholder{height:420px;background:var(--ink);position:relative;overflow:hidden;}
+  .map-placeholder img{width:100%;height:100%;object-fit:cover;opacity:.35;}
+  .map-overlay-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;}
+  .map-pin{width:52px;height:52px;border:1px solid rgba(181,137,58,.5);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--gold);}
+  .map-address{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--white);text-align:center;line-height:1.5;}
+  .map-directions{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-top:4px;}
+  .offices-list{display:flex;flex-direction:column;gap:24px;}
+  .office-item{padding:28px 32px;background:var(--white);border:1px solid var(--border-light);position:relative;}
+  .office-item.main::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold);}
+  .office-name{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--ink);margin-bottom:6px;}
+  .office-badge{display:inline-block;font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;background:var(--gold);color:var(--white);padding:3px 10px;margin-bottom:14px;}
+  .office-detail{font-size:13px;color:var(--muted);line-height:1.75;}
+  .office-tel{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--gold);text-decoration:none;margin-top:10px;transition:gap .2s;}
+  .office-tel:hover{gap:12px;}
+
+  /* TEAM */
+  #team{padding:100px 56px;background:var(--ivory);}
+  .team-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:64px;}
+  .team-card{background:var(--white);overflow:hidden;transition:transform .35s,box-shadow .35s;}
+  .team-card:hover{transform:translateY(-6px);box-shadow:0 16px 48px rgba(28,24,16,.1);}
+  .team-img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;filter:brightness(.95);transition:filter .4s;}
+  .team-card:hover .team-img{filter:brightness(.85);}
+  .team-body{padding:24px 24px 20px;}
+  .team-name{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--ink);margin-bottom:4px;}
+  .team-role{font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;}
+  .team-bio{font-size:12.5px;color:var(--muted);line-height:1.75;}
+
+  /* FAQ */
+  #faq{padding:100px 56px;background:var(--white);display:grid;grid-template-columns:1fr 1.8fr;gap:80px;align-items:start;}
+  .faq-items{display:flex;flex-direction:column;gap:0;}
+  .faq-item{border-bottom:1px solid var(--border-light);}
+  .faq-q{display:flex;justify-content:space-between;align-items:center;padding:22px 0;cursor:pointer;gap:20px;}
+  .faq-q-text{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--ink);line-height:1.3;}
+  .faq-icon{width:28px;height:28px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--gold);transition:transform .3s,background .3s,border-color .3s;}
+  .faq-item.open .faq-icon{transform:rotate(45deg);background:var(--gold);border-color:var(--gold);color:var(--white);}
+  .faq-a{max-height:0;overflow:hidden;transition:max-height .4s cubic-bezier(.16,1,.3,1),padding .4s;}
+  .faq-item.open .faq-a{max-height:300px;padding-bottom:20px;}
+  .faq-a-text{font-size:13.5px;line-height:1.9;color:var(--muted);}
+
+  /* FOOTER */
+  footer{background:var(--ink);color:rgba(250,250,245,.55);padding:80px 56px 36px;}
+  .ft-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:56px;padding-bottom:56px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:36px;}
+  .ft-logo{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:400;letter-spacing:.08em;color:var(--white);text-transform:uppercase;margin-bottom:14px;display:block;}
+  .ft-logo em{color:var(--gold);font-style:normal;}
+  .ft-tagline{font-size:12.5px;line-height:1.9;color:rgba(250,250,245,.35);max-width:230px;margin-bottom:28px;}
+  .ft-socials{display:flex;gap:10px;}
+  .soc{width:34px;height:34px;border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;color:rgba(250,250,245,.35);text-decoration:none;transition:border-color .25s,color .25s;}
+  .soc:hover{border-color:var(--gold);color:var(--gold);}
+  .ft-col-h{font-size:9.5px;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:22px;}
+  .ft-links{list-style:none;display:flex;flex-direction:column;gap:12px;}
+  .ft-links a{font-size:12.5px;color:rgba(250,250,245,.35);text-decoration:none;transition:color .25s;}
+  .ft-links a:hover{color:var(--gold);}
+  .ft-bot{display:flex;justify-content:space-between;align-items:center;}
+  .ft-copy{font-size:10.5px;color:rgba(250,250,245,.2);}
+  .ft-legal{display:flex;gap:22px;}
+  .ft-legal a{font-size:10.5px;color:rgba(250,250,245,.2);text-decoration:none;transition:color .25s;}
+  .ft-legal a:hover{color:var(--gold);}
+
+  /* REVEAL */
+  .reveal{opacity:0;transform:translateY(36px);transition:opacity .85s cubic-bezier(.16,1,.3,1),transform .85s cubic-bezier(.16,1,.3,1);}
+  .reveal.visible{opacity:1;transform:none;}
+  .d1{transition-delay:.1s;}.d2{transition-delay:.2s;}.d3{transition-delay:.3s;}.d4{transition-delay:.4s;}
+
+  /* RESPONSIVE */
+  @media(max-width:1100px){
+    #nav{padding:20px 24px;} #nav.scrolled{padding:14px 24px;}
+    .nav-links{display:none;}
+    .page-hero-content,.breadcrumb{padding-left:24px;padding-right:24px;}
+    #contact-main{grid-template-columns:1fr;gap:48px;padding:60px 24px;}
+    #map-section{padding:60px 24px;}
+    .map-wrap{grid-template-columns:1fr;gap:40px;}
+    .map-placeholder{height:280px;}
+    #team{padding:60px 24px;}
+    .team-grid{grid-template-columns:1fr 1fr;}
+    #faq{grid-template-columns:1fr;gap:40px;padding:60px 24px;}
+    footer{padding:60px 24px 30px;}
+    .ft-top{grid-template-columns:1fr 1fr;gap:36px;}
+  }
+  @media(max-width:640px){
+    .frow{grid-template-columns:1fr;}
+    .team-grid{grid-template-columns:1fr;}
+    .ft-top{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="ld-logo">TOMS <em>Properties</em></div>
+  <div class="ld-bar"><div class="ld-prog" id="ldProg"></div></div>
+  <div class="ld-pct" id="ldPct">0%</div>
+</div>
+
+<!-- CURSOR -->
+<div id="cur-dot"></div>
+<div id="cur-ring"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="index.html" class="nav-logo">TOMS <em>Properties</em></a>
+  <ul class="nav-links">
+    <li><a href="philosophy.html">Philosophy</a></li>
+    <li><a href="properties.html">Properties</a></li>
+    <li><a href="neighborhoods.html">Locations</a></li>
+    <li><a href="services.html">Services</a></li>
+    <li><a href="contact.html" class="active">Contact</a></li>
+  </ul>
+  <a href="consultation.html" class="nav-cta">Book Consultation</a>
+</nav>
+
+<!-- HERO -->
+<div class="page-hero">
+  <div class="page-hero-bg" style="background-image:url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1920&q=85&fit=crop&auto=format');"></div>
+  <div class="page-hero-grad"></div>
+  <div class="page-hero-content">
+    <div class="page-hero-label"><div class="page-hero-label-line"></div><span>Get In Touch</span></div>
+    <h1 class="page-hero-title">Let's <em>Connect</em></h1>
+    <p class="page-hero-subtitle">Our advisors are available around the clock to answer your questions and arrange private viewings.</p>
+  </div>
+</div>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+  <a href="index.html">Home</a>
+  <span class="sep">—</span>
+  <span class="cur">Contact</span>
+</div>
+
+<!-- CONTACT MAIN -->
+<section id="contact-main">
+  <!-- LEFT: Info -->
+  <div>
+    <div class="sec-label reveal"><div class="sec-label-line"></div><span>Reach Us</span></div>
+    <h2 class="sec-title reveal d1">We Are<br><em>Always</em><br>Available</h2>
+    <div class="gold-hr reveal d2"></div>
+    <p class="contact-intro reveal d2">Whether you have a quick question or are ready to begin your property search, our team is on hand to assist. Private consultations available by appointment.</p>
+
+    <div class="reveal d3">
+      <div class="contact-card">
+        <div class="c-icon-box"><svg width="20" height="20" fill="none" viewBox="0 0 20 20"><path d="M17.5 13.7c-1.12 0-2.2-.18-3.2-.5a1.1 1.1 0 00-1.1.26l-1.44 1.44a12.2 12.2 0 01-5.66-5.66l1.44-1.44a1.1 1.1 0 00.26-1.1A10.2 10.2 0 017.3 3.5a1.1 1.1 0 00-1.1-1.1H2.88A1.1 1.1 0 001.78 3.54C2.47 11.6 8.4 17.54 16.46 18.22a1.1 1.1 0 001.14-1.1V14.8a1.1 1.1 0 00-1.1-1.1z" stroke="#B5893A" stroke-width="1.3"/></svg></div>
+        <div class="c-info">
+          <strong>Phone</strong>
+          <a href="tel:+97140000000">+971 4 000 0000</a>
+          <a href="https://wa.me/971500000000">+971 50 000 0000 (WhatsApp)</a>
+          <span class="sub">24/7 Concierge Available</span>
+        </div>
+      </div>
+
+      <div class="contact-card">
+        <div class="c-icon-box"><svg width="20" height="20" fill="none" viewBox="0 0 20 20"><rect x="2.5" y="5" width="15" height="10.5" rx="1.5" stroke="#B5893A" stroke-width="1.3"/><path d="M2.5 6.5l7.5 5.5 7.5-5.5" stroke="#B5893A" stroke-width="1.3"/></svg></div>
+        <div class="c-info">
+          <strong>Email</strong>
+          <a href="mailto:hello@tomsproperties.ae">hello@tomsproperties.ae</a>
+          <a href="mailto:invest@tomsproperties.ae">invest@tomsproperties.ae</a>
+          <span class="sub">Response within 2 hours</span>
+        </div>
+      </div>
+
+      <div class="contact-card">
+        <div class="c-icon-box"><svg width="20" height="20" fill="none" viewBox="0 0 20 20"><path d="M10 2C6.13 2 3 5.13 3 9c0 4.64 7 11 7 11s7-6.36 7-11c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z" stroke="#B5893A" stroke-width="1.3"/></svg></div>
+        <div class="c-info">
+          <strong>Head Office</strong>
+          <span>Gate Village Building 6, Level 2</span>
+          <span>DIFC, Dubai, UAE</span>
+          <span class="sub">By appointment preferred</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOURS -->
+    <div class="hours-block reveal d3">
+      <div class="hours-title">Office Hours</div>
+      <div class="hours-row"><span class="hours-day">Monday – Friday</span><span class="hours-time">9:00 AM – 7:00 PM</span></div>
+      <div class="hours-row"><span class="hours-day">Saturday</span><span class="hours-time">10:00 AM – 5:00 PM</span></div>
+      <div class="hours-row"><span class="hours-day">Sunday</span><span class="hours-time">11:00 AM – 4:00 PM</span></div>
+      <div class="hours-row"><span class="hours-day">Concierge Line</span><span class="hours-time always">24 / 7</span></div>
+    </div>
+
+    <!-- SOCIALS -->
+    <div class="social-row reveal d4">
+      <a href="#" class="soc-lg"><svg width="16" height="16" fill="none" viewBox="0 0 15 15"><rect x="2" y="2" width="11" height="11" rx="3" stroke="currentColor" stroke-width="1.2"/><circle cx="7.5" cy="7.5" r="2.8" stroke="currentColor" stroke-width="1.2"/><circle cx="11.2" cy="3.8" r=".7" fill="currentColor"/></svg></a>
+      <a href="#" class="soc-lg"><svg width="16" height="16" fill="none" viewBox="0 0 15 15"><rect x="2" y="2" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M5 7v4M5 5v.5M7.5 11V9c0-.83.42-1.5 1.5-1.5s1.5.67 1.5 1.5V11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></a>
+      <a href="#" class="soc-lg"><svg width="16" height="16" fill="none" viewBox="0 0 15 15"><path d="M7.5 2C4.46 2 2 4.46 2 7.5c0 1.12.33 2.16.89 3.04L2 13l2.46-.89A5.48 5.48 0 007.5 13c3.04 0 5.5-2.46 5.5-5.5S10.54 2 7.5 2z" stroke="currentColor" stroke-width="1.2"/></svg></a>
+      <a href="#" class="soc-lg"><svg width="16" height="16" fill="none" viewBox="0 0 15 15"><path d="M3 3l9 9M12 3L3 12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></a>
+    </div>
+  </div>
+
+  <!-- RIGHT: Form -->
+  <div class="reveal d2">
+    <div class="form-title">Send Us a Message</div>
+    <p class="form-sub">Fill in the form and a specialist will be in touch shortly. Prefer a call? Our concierge line is available 24/7.</p>
+    <form class="cform" onsubmit="return false">
+      <div class="frow">
+        <div class="fg"><label class="flabel">First Name</label><input class="finput" placeholder="Alexander" /></div>
+        <div class="fg"><label class="flabel">Last Name</label><input class="finput" placeholder="Crawford" /></div>
+      </div>
+      <div class="fg"><label class="flabel">Email Address</label><input type="email" class="finput" placeholder="your@email.com" /></div>
+      <div class="fg"><label class="flabel">Phone Number</label><input type="tel" class="finput" placeholder="+971 50 000 0000" /></div>
+      <div class="fg"><label class="flabel">I'm Interested In</label>
+        <select class="fsel">
+          <option value="">Select a topic</option>
+          <option>Buying a Property</option>
+          <option>Selling a Property</option>
+          <option>Investment Advisory</option>
+          <option>Property Management</option>
+          <option>Relocation Concierge</option>
+          <option>Golden Visa</option>
+          <option>General Enquiry</option>
+        </select>
+      </div>
+      <div class="frow">
+        <div class="fg"><label class="flabel">Budget (AED)</label>
+          <select class="fsel"><option value="">Select range</option><option>5M – 15M</option><option>15M – 30M</option><option>30M – 60M</option><option>60M – 100M</option><option>100M+</option></select>
+        </div>
+        <div class="fg"><label class="flabel">Timeline</label>
+          <select class="fsel"><option value="">Select timeline</option><option>Immediate</option><option>1–3 Months</option><option>3–6 Months</option><option>6–12 Months</option></select>
+        </div>
+      </div>
+      <div class="fg"><label class="flabel">Message</label><textarea class="ftxt" placeholder="Tell us about your requirements, the type of property you're looking for, or any questions you have…"></textarea></div>
+      <button class="fsub" id="submitBtn">
+        Send Message
+        <svg width="14" height="14" fill="none" viewBox="0 0 14 14"><path d="M2 7h10M7.5 3l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </form>
+  </div>
+</section>
+
+<!-- MAP & OFFICES -->
+<section id="map-section">
+  <div class="sec-label reveal"><div class="sec-label-line"></div><span>Find Us</span></div>
+  <h2 class="sec-title reveal d1">Our <em>Offices</em></h2>
+  <div style="height:40px;"></div>
+  <div class="map-wrap">
+    <div class="map-placeholder reveal">
+      <img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=900&q=80&fit=crop&auto=format" alt="Dubai DIFC" />
+      <div class="map-overlay-label">
+        <div class="map-pin"><svg width="20" height="20" fill="none" viewBox="0 0 20 20"><path d="M10 2C6.13 2 3 5.13 3 9c0 4.64 7 11 7 11s7-6.36 7-11c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z" fill="currentColor"/></svg></div>
+        <div class="map-address">Gate Village, DIFC<br>Dubai, UAE</div>
+        <div class="map-directions">Click for directions ↗</div>
+      </div>
+    </div>
+
+    <div class="offices-list reveal d1">
+      <div class="office-item main">
+        <div class="office-name">DIFC — Head Office</div>
+        <div class="office-badge">Main</div>
+        <p class="office-detail">Gate Village Building 6, Level 2<br>Dubai International Financial Centre<br>Dubai, UAE</p>
+        <a href="tel:+97140000000" class="office-tel">
+          <svg width="14" height="14" fill="none" viewBox="0 0 14 14"><path d="M12 9.27c-.8 0-1.58-.13-2.3-.37a.8.8 0 00-.8.19l-1.04 1.04a9 9 0 01-4.02-4.02l1.04-1.04a.8.8 0 00.19-.8A7.3 7.3 0 014.7 2a.8.8 0 00-.8-.8H1.8A.8.8 0 001 2.06C1.51 8.15 5.86 12.5 11.94 13A.8.8 0 0013 12.2v-2.13a.8.8 0 00-.8-.8z" stroke="currentColor" stroke-width="1.2"/></svg>
+          +971 4 000 0000
+          <svg width="11" height="11" fill="none" viewBox="0 0 11 11"><path d="M1.5 5.5h8M5.5 1.5l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+
+      <div class="office-item">
+        <div class="office-name">Downtown Dubai</div>
+        <div class="office-badge" style="background:var(--ink)">Showroom</div>
+        <p class="office-detail">Boulevard Plaza Tower 1, Level 8<br>Downtown Dubai, UAE</p>
+        <a href="tel:+97140000001" class="office-tel">
+          <svg width="14" height="14" fill="none" viewBox="0 0 14 14"><path d="M12 9.27c-.8 0-1.58-.13-2.3-.37a.8.8 0 00-.8.19l-1.04 1.04a9 9 0 01-4.02-4.02l1.04-1.04a.8.8 0 00.19-.8A7.3 7.3 0 014.7 2a.8.8 0 00-.8-.8H1.8A.8.8 0 001 2.06C1.51 8.15 5.86 12.5 11.94 13A.8.8 0 0013 12.2v-2.13a.8.8 0 00-.8-.8z" stroke="currentColor" stroke-width="1.2"/></svg>
+          +971 4 000 0001
+          <svg width="11" height="11" fill="none" viewBox="0 0 11 11"><path d="M1.5 5.5h8M5.5 1.5l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+
+      <div class="office-item">
+        <div class="office-name">Palm Jumeirah</div>
+        <div class="office-badge" style="background:var(--ink)">Showroom</div>
+        <p class="office-detail">Nakheel Mall, Level 1<br>Palm Jumeirah, Dubai, UAE</p>
+        <a href="tel:+97140000002" class="office-tel">
+          <svg width="14" height="14" fill="none" viewBox="0 0 14 14"><path d="M12 9.27c-.8 0-1.58-.13-2.3-.37a.8.8 0 00-.8.19l-1.04 1.04a9 9 0 01-4.02-4.02l1.04-1.04a.8.8 0 00.19-.8A7.3 7.3 0 014.7 2a.8.8 0 00-.8-.8H1.8A.8.8 0 001 2.06C1.51 8.15 5.86 12.5 11.94 13A.8.8 0 0013 12.2v-2.13a.8.8 0 00-.8-.8z" stroke="currentColor" stroke-width="1.2"/></svg>
+          +971 4 000 0002
+          <svg width="11" height="11" fill="none" viewBox="0 0 11 11"><path d="M1.5 5.5h8M5.5 1.5l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section id="team">
+  <div class="sec-label reveal"><div class="sec-label-line"></div><span>Our Advisors</span></div>
+  <h2 class="sec-title reveal d1">Meet the <em>Team</em></h2>
+  <div class="team-grid">
+    <div class="team-card reveal">
+      <img class="team-img" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80&fit=crop&crop=top&auto=format" alt="Tom Al-Rashidi" />
+      <div class="team-body">
+        <div class="team-name">Tom Al-Rashidi</div>
+        <div class="team-role">Founder & Managing Director</div>
+        <p class="team-bio">14 years curating Dubai's most exclusive real estate transactions. Specialises in ultra-prime and trophy assets.</p>
+      </div>
+    </div>
+    <div class="team-card reveal d1">
+      <img class="team-img" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=600&q=80&fit=crop&crop=top&auto=format" alt="Priya Mehta" />
+      <div class="team-body">
+        <div class="team-name">Priya Mehta</div>
+        <div class="team-role">Head of Investments</div>
+        <p class="team-bio">Former Goldman Sachs analyst. Drives investment strategy, portfolio structuring, and yield optimisation.</p>
+      </div>
+    </div>
+    <div class="team-card reveal d2">
+      <img class="team-img" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600&q=80&fit=crop&crop=top&auto=format" alt="James Hartwell" />
+      <div class="team-body">
+        <div class="team-name">James Hartwell</div>
+        <div class="team-role">Senior Sales Director</div>
+        <p class="team-bio">Specialist in Palm Jumeirah, Emirates Hills, and off-market trophy villa transactions above AED 50M.</p>
+      </div>
+    </div>
+    <div class="team-card reveal d3">
+      <img class="team-img" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600&q=80&fit=crop&crop=top&auto=format" alt="Sarah Chen" />
+      <div class="team-body">
+        <div class="team-name">Sarah Chen</div>
+        <div class="team-role">Relocation & Lifestyle Director</div>
+        <p class="team-bio">Guides international families through every step of Dubai relocation — visas, schools, lifestyle, and community.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div>
+    <div class="sec-label reveal"><div class="sec-label-line"></div><span>FAQs</span></div>
+    <h2 class="sec-title reveal d1">Common<br><em>Questions</em></h2>
+    <div class="gold-hr reveal d2"></div>
+    <p style="font-size:14px;color:var(--muted);line-height:1.9;max-width:320px;" class="reveal d2">Can't find what you're looking for? Call our concierge line or send us a message above.</p>
+  </div>
+  <div class="faq-items reveal d1">
+    <div class="faq-item open">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <span class="faq-q-text">Can foreigners buy property in Dubai?</span>
+        <div class="faq-icon"><svg width="10" height="10" fill="none" viewBox="0 0 10 10"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+      </div>
+      <div class="faq-a"><p class="faq-a-text">Yes. Dubai allows 100% foreign freehold ownership in designated zones including Palm Jumeirah, Downtown Dubai, Dubai Marina, Business Bay, DIFC, and many more. There are no restrictions on nationality.</p></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <span class="faq-q-text">What are the associated purchase costs?</span>
+        <div class="faq-icon"><svg width="10" height="10" fill="none" viewBox="0 0 10 10"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+      </div>
+      <div class="faq-a"><p class="faq-a-text">Typical buyer costs are around 7–8% of the purchase price: 4% Dubai Land Department transfer fee, 2% agent fee, ~AED 4,000 registration trustee fee, and ~AED 580 title deed fee. There is no annual property tax in Dubai.</p></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <span class="faq-q-text">How do I qualify for the UAE Golden Visa?</span>
+        <div class="faq-icon"><svg width="10" height="10" fill="none" viewBox="0 0 10 10"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+      </div>
+      <div class="faq-a"><p class="faq-a-text">Purchasing a property worth at least AED 2 million qualifies you for a 10-year UAE Golden Visa, which can include your spouse and children. Our team handles the entire application process from investment planning to visa issuance.</p></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <span class="faq-q-text">What rental yields can I expect in Dubai?</span>
+        <div class="faq-icon"><svg width="10" height="10" fill="none" viewBox="0 0 10 10"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+      </div>
+      <div class="faq-a"><p class="faq-a-text">Gross rental yields in Dubai typically range from 5–9% depending on location and asset class. Dubai Marina, Business Bay, and JVC consistently deliver above 7%. Our investment advisory team provides district-specific yield analysis.</p></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <span class="faq-q-text">Is there a property tax in Dubai?</span>
+        <div class="faq-icon"><svg width="10" height="10" fill="none" viewBox="0 0 10 10"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+      </div>
+      <div class="faq-a"><p class="faq-a-text">No. Dubai has no annual property tax, no capital gains tax, and no income tax on rental income. This makes it one of the world's most tax-efficient property investment markets, attracting buyers from over 190 countries.</p></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <span class="faq-q-text">How does Toms Properties charge for its services?</span>
+        <div class="faq-icon"><svg width="10" height="10" fill="none" viewBox="0 0 10 10"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+      </div>
+      <div class="faq-a"><p class="faq-a-text">For property sales, we charge a standard 2% buyer agent fee on completion. Investment advisory and property management services are on a retainer or percentage-of-revenue basis. Initial consultations are always complimentary.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft-top">
+    <div>
+      <span class="ft-logo">TOMS <em>Properties</em></span>
+      <p class="ft-tagline">Dubai's premier luxury real estate house, dedicated to exceptional living since 2010.</p>
+      <div class="ft-socials">
+        <a href="#" class="soc"><svg width="15" height="15" fill="none" viewBox="0 0 15 15"><rect x="2" y="2" width="11" height="11" rx="3" stroke="currentColor" stroke-width="1.2"/><circle cx="7.5" cy="7.5" r="2.8" stroke="currentColor" stroke-width="1.2"/><circle cx="11.2" cy="3.8" r=".7" fill="currentColor"/></svg></a>
+        <a href="#" class="soc"><svg width="15" height="15" fill="none" viewBox="0 0 15 15"><rect x="2" y="2" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M5 7v4M5 5v.5M7.5 11V9c0-.83.42-1.5 1.5-1.5s1.5.67 1.5 1.5V11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></a>
+        <a href="#" class="soc"><svg width="15" height="15" fill="none" viewBox="0 0 15 15"><path d="M7.5 2C4.46 2 2 4.46 2 7.5c0 1.12.33 2.16.89 3.04L2 13l2.46-.89A5.48 5.48 0 007.5 13c3.04 0 5.5-2.46 5.5-5.5S10.54 2 7.5 2z" stroke="currentColor" stroke-width="1.2"/></svg></a>
+        <a href="#" class="soc"><svg width="15" height="15" fill="none" viewBox="0 0 15 15"><path d="M3 3l9 9M12 3L3 12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></a>
+      </div>
+    </div>
+    <div>
+      <div class="ft-col-h">Navigate</div>
+      <ul class="ft-links">
+        <li><a href="philosophy.html">Our Philosophy</a></li>
+        <li><a href="properties.html">Properties</a></li>
+        <li><a href="neighborhoods.html">Neighborhoods</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="ft-col-h">Locations</div>
+      <ul class="ft-links">
+        <li><a href="neighborhoods.html#palm-jumeirah">Palm Jumeirah</a></li>
+        <li><a href="neighborhoods.html#downtown">Downtown Dubai</a></li>
+        <li><a href="neighborhoods.html#marina">Dubai Marina</a></li>
+        <li><a href="neighborhoods.html#emirates-hills">Emirates Hills</a></li>
+        <li><a href="neighborhoods.html#difc">DIFC</a></li>
+        <li><a href="neighborhoods.html#business-bay">Business Bay</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="ft-col-h">Services</div>
+      <ul class="ft-links">
+        <li><a href="services.html">Luxury Sales</a></li>
+        <li><a href="services.html">Investment Advisory</a></li>
+        <li><a href="services.html">Property Management</a></li>
+        <li><a href="services.html">Relocation Concierge</a></li>
+        <li><a href="services.html">Off-Plan Projects</a></li>
+        <li><a href="services.html">Golden Visa Advisory</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="ft-bot">
+    <div class="ft-copy">© 2026 Toms Properties LLC. RERA Registered. All rights reserved.</div>
+    <div class="ft-legal"><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Cookies</a></div>
+  </div>
+</footer>
+
+<script>
+// LOADER
+(function(){
+  const prog=document.getElementById('ldProg'),pct=document.getElementById('ldPct'),ldr=document.getElementById('loader');
+  let v=0;
+  const t=setInterval(()=>{v+=Math.random()*9+2;if(v>=100){v=100;clearInterval(t);setTimeout(()=>ldr.classList.add('out'),350);}prog.style.right=(100-v)+'%';pct.textContent=Math.floor(v)+'%';},55);
+})();
+
+// CURSOR
+(function(){
+  const dot=document.getElementById('cur-dot'),ring=document.getElementById('cur-ring');
+  let rx=0,ry=0,dx=0,dy=0;
+  document.addEventListener('mousemove',e=>{dx=e.clientX;dy=e.clientY;dot.style.left=dx+'px';dot.style.top=dy+'px';});
+  (function loop(){rx+=(dx-rx)*.13;ry+=(dy-ry)*.13;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop);})();
+  document.querySelectorAll('a,button,.team-card,.faq-q').forEach(el=>{
+    el.addEventListener('mouseenter',()=>document.body.classList.add('cur-lg'));
+    el.addEventListener('mouseleave',()=>document.body.classList.remove('cur-lg'));
+  });
+})();
+
+// NAV SCROLL
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',window.scrollY>60),{passive:true});
+
+// REVEAL
+(function(){
+  const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target);}}),{threshold:.1});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+})();
+
+// FORM SUBMIT
+document.getElementById('submitBtn').addEventListener('click',function(){
+  this.textContent='✓ Message Sent';this.style.background='#4a7c59';
+  setTimeout(()=>{this.innerHTML='Send Message <svg width="14" height="14" fill="none" viewBox="0 0 14 14"><path d="M2 7h10M7.5 3l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';this.style.background='';},3000);
+});
+
+// FAQ TOGGLE
+function toggleFaq(q){
+  const item=q.closest('.faq-item');
+  const wasOpen=item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+  if(!wasOpen)item.classList.add('open');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Book a Consultation — Toms Properties Dubai</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=DM+Sans:opsz,wght@9..40,200;9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --gold:#B5893A;--gold-light:#D4AA5A;--gold-pale:#F2E9D8;--gold-dark:#8A6620;
+    --cream:#FAFAF5;--ivory:#F4F0E6;--white:#FFFFFF;
+    --ink:#1C1810;--charcoal:#2E2A22;--muted:#8A8070;
+    --border:rgba(181,137,58,0.18);--border-light:rgba(181,137,58,0.09);
+  }
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;overflow-x:hidden;}
+  body{background:var(--cream);color:var(--ink);font-family:'DM Sans',sans-serif;font-weight:300;overflow-x:hidden;cursor:none;}
+
+  /* CURSOR */
+  #cur-dot{position:fixed;width:7px;height:7px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:opacity .2s;}
+  #cur-ring{position:fixed;width:36px;height:36px;border:1.5px solid rgba(181,137,58,.55);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .35s cubic-bezier(.25,.46,.45,.94),height .35s cubic-bezier(.25,.46,.45,.94),border-color .3s,background .3s;}
+  body.cur-lg #cur-ring{width:56px;height:56px;border-color:rgba(181,137,58,.7);background:rgba(181,137,58,.06);}
+
+  /* LOADER */
+  #loader{position:fixed;inset:0;background:var(--white);z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;transition:opacity .7s,visibility .7s;}
+  #loader.out{opacity:0;visibility:hidden;}
+  .ld-logo{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);}
+  .ld-logo em{color:var(--gold);font-style:normal;}
+  .ld-bar{width:180px;height:1px;background:rgba(181,137,58,.2);position:relative;overflow:hidden;}
+  .ld-prog{position:absolute;inset:0 100% 0 0;background:var(--gold);transition:right .08s linear;}
+  .ld-pct{font-size:11px;letter-spacing:.2em;color:var(--muted);}
+
+  /* NAV */
+  #nav{position:fixed;top:0;left:0;right:0;z-index:900;padding:30px 56px;display:flex;align-items:center;justify-content:space-between;transition:background .4s,padding .35s,box-shadow .4s;}
+  #nav.scrolled{background:rgba(250,250,245,.96);backdrop-filter:blur(18px);padding:16px 56px;box-shadow:0 1px 0 var(--border-light),0 4px 24px rgba(28,24,16,.05);}
+  .nav-logo{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500;letter-spacing:.1em;color:var(--ink);text-transform:uppercase;text-decoration:none;}
+  .nav-logo em{color:var(--gold);font-style:normal;}
+  .nav-links{display:flex;gap:36px;list-style:none;}
+  .nav-links a{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .25s;position:relative;}
+  .nav-links a::after{content:'';position:absolute;bottom:-3px;left:0;width:0;height:1px;background:var(--gold);transition:width .3s cubic-bezier(.25,.46,.45,.94);}
+  .nav-links a:hover{color:var(--gold);}
+  .nav-links a:hover::after{width:100%;}
+  .nav-cta{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--white);background:var(--gold);padding:11px 24px;text-decoration:none;transition:background .3s;}
+  .nav-cta:hover{background:var(--gold-light);}
+
+  /* SPLIT LAYOUT */
+  .split-page{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;}
+  .split-left{position:relative;overflow:hidden;}
+  .split-left-bg{position:absolute;inset:0;background-size:cover;background-position:center;}
+  .split-left-grad{position:absolute;inset:0;background:linear-gradient(135deg,rgba(28,24,16,.85) 0%,rgba(28,24,16,.55) 60%,rgba(28,24,16,.7) 100%);}
+  .split-left-content{position:relative;z-index:2;padding:160px 64px 80px;height:100%;display:flex;flex-direction:column;justify-content:space-between;}
+  .split-tag{display:inline-flex;align-items:center;gap:14px;margin-bottom:24px;}
+  .split-tag-line{width:32px;height:1px;background:var(--gold);}
+  .split-tag span{font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);}
+  .split-title{font-family:'Cormorant Garamond',serif;font-size:clamp(44px,5.5vw,78px);font-weight:300;letter-spacing:-.03em;line-height:.92;color:var(--white);}
+  .split-title em{font-style:italic;color:var(--gold);}
+  .split-subtitle{font-size:14px;line-height:1.9;color:rgba(255,255,255,.55);margin-top:24px;max-width:360px;}
+  .split-perks{display:flex;flex-direction:column;gap:18px;margin-top:48px;}
+  .split-perk{display:flex;align-items:center;gap:14px;font-size:13px;color:rgba(255,255,255,.6);}
+  .split-perk-dot{width:6px;height:6px;background:var(--gold);border-radius:50%;flex-shrink:0;}
+  .split-advisor{display:flex;align-items:center;gap:16px;padding-top:48px;border-top:1px solid rgba(255,255,255,.12);}
+  .split-advisor img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid rgba(181,137,58,.5);}
+  .split-advisor-name{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--white);}
+  .split-advisor-role{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-top:2px;}
+
+  /* RIGHT FORM */
+  .split-right{background:var(--white);padding:120px 64px 80px;overflow-y:auto;}
+  .form-header{margin-bottom:48px;}
+  .form-header-label{display:inline-flex;align-items:center;gap:12px;margin-bottom:14px;}
+  .fh-line{width:28px;height:1px;background:var(--gold);}
+  .fh-span{font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);}
+  .form-main-title{font-family:'Cormorant Garamond',serif;font-size:clamp(32px,3.5vw,50px);font-weight:300;letter-spacing:-.02em;color:var(--ink);line-height:1;}
+  .form-main-title em{font-style:italic;color:var(--gold);}
+  .form-main-sub{font-size:13.5px;line-height:1.85;color:var(--muted);margin-top:14px;max-width:400px;}
+
+  /* STEP PROGRESS */
+  .step-progress{display:flex;align-items:center;gap:0;margin-bottom:48px;}
+  .step-dot{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;letter-spacing:.05em;color:var(--muted);transition:border-color .3s,background .3s,color .3s;flex-shrink:0;}
+  .step-dot.active{border-color:var(--gold);background:var(--gold);color:var(--white);}
+  .step-dot.done{border-color:var(--gold);background:rgba(181,137,58,.12);color:var(--gold);}
+  .step-connector{flex:1;height:1px;background:var(--border-light);}
+  .step-connector.done{background:var(--gold);}
+
+  /* FORM PANELS */
+  .form-panel{display:none;}
+  .form-panel.active{display:block;}
+  .panel-title{font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--ink);margin-bottom:6px;}
+  .panel-sub{font-size:13px;color:var(--muted);margin-bottom:28px;line-height:1.7;}
+
+  /* OPTION TILES */
+  .option-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px;}
+  .option-tile{border:1.5px solid var(--border-light);padding:18px 20px;cursor:pointer;transition:border-color .25s,background .25s,transform .2s;position:relative;}
+  .option-tile:hover{border-color:rgba(181,137,58,.4);}
+  .option-tile.selected{border-color:var(--gold);background:rgba(181,137,58,.05);}
+  .option-tile.selected::after{content:'✓';position:absolute;top:10px;right:12px;font-size:11px;color:var(--gold);}
+  .option-tile-icon{width:36px;height:36px;color:var(--gold);margin-bottom:12px;}
+  .option-tile-title{font-family:'Cormorant Garamond',serif;font-size:17px;color:var(--ink);margin-bottom:4px;}
+  .option-tile-sub{font-size:11.5px;color:var(--muted);line-height:1.5;}
+
+  /* FORM FIELDS */
+  .cform{display:flex;flex-direction:column;gap:16px;}
+  .frow{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .fg{display:flex;flex-direction:column;gap:7px;}
+  .flabel{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);}
+  .finput,.fsel,.ftxt{background:var(--cream);border:1px solid var(--border-light);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:13px;padding:13px 16px;outline:none;appearance:none;-webkit-appearance:none;transition:border-color .25s,box-shadow .25s;width:100%;}
+  .finput::placeholder,.ftxt::placeholder{color:rgba(138,128,112,.45);}
+  .finput:focus,.fsel:focus,.ftxt:focus{border-color:rgba(181,137,58,.45);box-shadow:0 0 0 3px rgba(181,137,58,.07);}
+  .fsel option{background:var(--white);}
+  .ftxt{resize:none;height:100px;line-height:1.7;}
+
+  /* DATE PICKER TILES */
+  .date-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;}
+  .date-chip{padding:10px 20px;border:1.5px solid var(--border-light);font-size:12px;letter-spacing:.1em;cursor:pointer;transition:border-color .25s,background .25s,color .25s;}
+  .date-chip:hover{border-color:rgba(181,137,58,.4);}
+  .date-chip.selected{border-color:var(--gold);background:rgba(181,137,58,.08);color:var(--gold);}
+  .time-row{display:flex;gap:10px;flex-wrap:wrap;}
+  .time-chip{padding:9px 18px;border:1.5px solid var(--border-light);font-size:12px;cursor:pointer;transition:border-color .25s,background .25s,color .25s;}
+  .time-chip:hover{border-color:rgba(181,137,58,.4);}
+  .time-chip.selected{border-color:var(--gold);background:rgba(181,137,58,.08);color:var(--gold);}
+
+  /* BUTTONS */
+  .btn-row{display:flex;gap:14px;align-items:center;margin-top:36px;}
+  .btn-next{display:inline-flex;align-items:center;gap:12px;background:var(--ink);color:var(--white);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;padding:16px 32px;border:none;cursor:pointer;transition:background .3s,transform .15s;font-family:'DM Sans',sans-serif;}
+  .btn-next:hover{background:var(--gold);transform:translateY(-1px);}
+  .btn-next:active{transform:none;}
+  .btn-back{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:10px;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;transition:color .25s;background:none;border:none;font-family:'DM Sans',sans-serif;}
+  .btn-back:hover{color:var(--gold);}
+
+  /* CONFIRMATION */
+  .confirm-box{border:1px solid var(--border);padding:32px;margin-bottom:28px;}
+  .confirm-title{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--ink);margin-bottom:20px;}
+  .confirm-row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border-light);}
+  .confirm-row:last-child{border-bottom:none;}
+  .confirm-key{font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);}
+  .confirm-val{font-size:13px;color:var(--ink);text-align:right;}
+
+  /* SUCCESS */
+  .success-state{display:none;text-align:center;padding:48px 0;}
+  .success-state.show{display:block;}
+  .success-icon{width:72px;height:72px;border:1.5px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 28px;color:var(--gold);}
+  .success-title{font-family:'Cormorant Garamond',serif;font-size:38px;color:var(--ink);margin-bottom:12px;}
+  .success-title em{font-style:italic;color:var(--gold);}
+  .success-sub{font-size:14px;color:var(--muted);line-height:1.85;max-width:380px;margin:0 auto 40px;}
+  .success-actions{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;}
+  .btn-gold{display:inline-flex;align-items:center;gap:12px;background:var(--gold);color:var(--white);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;padding:16px 32px;text-decoration:none;transition:background .3s;}
+  .btn-gold:hover{background:var(--gold-light);}
+  .btn-outline-ink{display:inline-flex;align-items:center;gap:10px;color:var(--ink);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;border-bottom:1px solid rgba(28,24,16,.25);padding-bottom:2px;transition:color .25s,border-color .25s,gap .25s;}
+  .btn-outline-ink:hover{color:var(--gold);border-color:var(--gold);gap:16px;}
+
+  /* WHY BOX */
+  .why-strip{background:var(--cream);padding:80px 56px;}
+  .why-strip-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;}
+  .why-item{background:var(--white);padding:36px 30px;border-bottom:2px solid transparent;transition:border-color .3s;}
+  .why-item:hover{border-color:var(--gold);}
+  .why-n{font-family:'Cormorant Garamond',serif;font-size:48px;font-weight:300;color:rgba(181,137,58,.18);line-height:1;margin-bottom:12px;}
+  .why-title{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--ink);margin-bottom:8px;}
+  .why-text{font-size:13px;line-height:1.85;color:var(--muted);}
+
+  /* FOOTER */
+  footer{background:var(--ink);color:rgba(250,250,245,.55);padding:80px 56px 36px;}
+  .ft-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:56px;padding-bottom:56px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:36px;}
+  .ft-logo{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:400;letter-spacing:.08em;color:var(--white);text-transform:uppercase;margin-bottom:14px;display:block;}
+  .ft-logo em{color:var(--gold);font-style:normal;}
+  .ft-tagline{font-size:12.5px;line-height:1.9;color:rgba(250,250,245,.35);max-width:230px;margin-bottom:28px;}
+  .ft-socials{display:flex;gap:10px;}
+  .soc{width:34px;height:34px;border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;color:rgba(250,250,245,.35);text-decoration:none;transition:border-color .25s,color .25s;}
+  .soc:hover{border-color:var(--gold);color:var(--gold);}
+  .ft-col-h{font-size:9.5px;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:22px;}
+  .ft-links{list-style:none;display:flex;flex-direction:column;gap:12px;}
+  .ft-links a{font-size:12.5px;color:rgba(250,250,245,.35);text-decoration:none;transition:color .25s;}
+  .ft-links a:hover{color:var(--gold);}
+  .ft-bot{display:flex;justify-content:space-between;align-items:center;}
+  .ft-copy{font-size:10.5px;color:rgba(250,250,245,.2);}
+  .ft-legal{display:flex;gap:22px;}
+  .ft-legal a{font-size:10.5px;color:rgba(250,250,245,.2);text-decoration:none;transition:color .25s;}
+  .ft-legal a:hover{color:var(--gold);}
+
+  /* REVEAL */
+  .reveal{opacity:0;transform:translateY(36px);transition:opacity .85s cubic-bezier(.16,1,.3,1),transform .85s cubic-bezier(.16,1,.3,1);}
+  .reveal.visible{opacity:1;transform:none;}
+  .d1{transition-delay:.1s;}.d2{transition-delay:.2s;}.d3{transition-delay:.3s;}.d4{transition-delay:.4s;}
+
+  /* RESPONSIVE */
+  @media(max-width:1100px){
+    #nav{padding:20px 24px;} #nav.scrolled{padding:14px 24px;}
+    .nav-links{display:none;}
+    .split-page{grid-template-columns:1fr;}
+    .split-left{display:none;}
+    .split-right{padding:100px 24px 60px;}
+    .why-strip{padding:60px 24px;}
+    .why-strip-inner{grid-template-columns:1fr 1fr;}
+    footer{padding:60px 24px 30px;}
+    .ft-top{grid-template-columns:1fr 1fr;gap:36px;}
+  }
+  @media(max-width:640px){
+    .option-grid{grid-template-columns:1fr;}
+    .frow{grid-template-columns:1fr;}
+    .why-strip-inner{grid-template-columns:1fr;}
+    .ft-top{grid-template-columns:1fr;}
+    .btn-row{flex-direction:column;align-items:flex-start;}
+    .success-actions{flex-direction:column;align-items:center;}
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="ld-logo">TOMS <em>Properties</em></div>
+  <div class="ld-bar"><div class="ld-prog" id="ldProg"></div></div>
+  <div class="ld-pct" id="ldPct">0%</div>
+</div>
+
+<!-- CURSOR -->
+<div id="cur-dot"></div>
+<div id="cur-ring"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="index.html" class="nav-logo">TOMS <em>Properties</em></a>
+  <ul class="nav-links">
+    <li><a href="philosophy.html">Philosophy</a></li>
+    <li><a href="properties.html">Properties</a></li>
+    <li><a href="neighborhoods.html">Locations</a></li>
+    <li><a href="services.html">Services</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <a href="consultation.html" class="nav-cta">Book Consultation</a>
+</nav>
+
+<!-- SPLIT PAGE -->
+<div class="split-page">
+
+  <!-- LEFT: Image + Copy -->
+  <div class="split-left">
+    <div class="split-left-bg" style="background-image:url('https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1200&q=85&fit=crop&auto=format');"></div>
+    <div class="split-left-grad"></div>
+    <div class="split-left-content">
+      <div>
+        <div class="split-tag"><div class="split-tag-line"></div><span>Private Consultation</span></div>
+        <h1 class="split-title">Book Your<br><em>Private</em><br>Consultation</h1>
+        <p class="split-subtitle">Meet with one of our senior advisors for a dedicated, no-obligation session tailored to your goals — buying, investing, relocating, or selling.</p>
+        <div class="split-perks">
+          <div class="split-perk"><div class="split-perk-dot"></div>Complimentary — no commitment required</div>
+          <div class="split-perk"><div class="split-perk-dot"></div>In-office, virtual, or at your property of choice</div>
+          <div class="split-perk"><div class="split-perk-dot"></div>Access to off-market listings not shown online</div>
+          <div class="split-perk"><div class="split-perk-dot"></div>Full discretion and NDA available on request</div>
+          <div class="split-perk"><div class="split-perk-dot"></div>Same-day appointments available</div>
+        </div>
+      </div>
+      <div class="split-advisor">
+        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=96&q=80&fit=crop&auto=format" alt="Tom Al-Rashidi" />
+        <div>
+          <div class="split-advisor-name">Tom Al-Rashidi</div>
+          <div class="split-advisor-role">Founder & Managing Director</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Multi-step Form -->
+  <div class="split-right">
+
+    <!-- FORM HEADER -->
+    <div class="form-header">
+      <div class="form-header-label"><div class="fh-line"></div><span class="fh-span">3 Simple Steps</span></div>
+      <h2 class="form-main-title">Schedule Your<br><em>Session</em></h2>
+      <p class="form-main-sub">Complete the form below and your dedicated advisor will confirm within 2 hours.</p>
+    </div>
+
+    <!-- STEP PROGRESS -->
+    <div class="step-progress" id="stepProgress">
+      <div class="step-dot active" id="dot1">1</div>
+      <div class="step-connector" id="conn1"></div>
+      <div class="step-dot" id="dot2">2</div>
+      <div class="step-connector" id="conn2"></div>
+      <div class="step-dot" id="dot3">3</div>
+    </div>
+
+    <!-- STEP 1: Consultation Type -->
+    <div class="form-panel active" id="step1">
+      <div class="panel-title">What brings you to Dubai?</div>
+      <p class="panel-sub">Select the primary focus for your consultation. You can discuss multiple topics in the session.</p>
+
+      <div class="option-grid" id="typeGrid">
+        <div class="option-tile selected" data-val="Buying a Property" onclick="selectTile(this,'typeGrid')">
+          <svg class="option-tile-icon" viewBox="0 0 36 36" fill="none"><path d="M5 16L18 5l13 11v17H5V16z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><rect x="13" y="25" width="10" height="11" stroke="currentColor" stroke-width="1.3"/></svg>
+          <div class="option-tile-title">Buying a Property</div>
+          <div class="option-tile-sub">First home, upgrade, or investment acquisition</div>
+        </div>
+        <div class="option-tile" data-val="Investment Advisory" onclick="selectTile(this,'typeGrid')">
+          <svg class="option-tile-icon" viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="14" stroke="currentColor" stroke-width="1.3"/><path d="M18 8v10l6 3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <div class="option-tile-title">Investment Advisory</div>
+          <div class="option-tile-sub">Portfolio strategy, yield analysis, ROI planning</div>
+        </div>
+        <div class="option-tile" data-val="Selling a Property" onclick="selectTile(this,'typeGrid')">
+          <svg class="option-tile-icon" viewBox="0 0 36 36" fill="none"><path d="M7 29L18 6l11 23" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M11 22h14" stroke="currentColor" stroke-width="1.3"/></svg>
+          <div class="option-tile-title">Selling a Property</div>
+          <div class="option-tile-sub">Valuation, market strategy, premium marketing</div>
+        </div>
+        <div class="option-tile" data-val="Relocation to Dubai" onclick="selectTile(this,'typeGrid')">
+          <svg class="option-tile-icon" viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="14" stroke="currentColor" stroke-width="1.3"/><path d="M18 4v28M4 18h28" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><ellipse cx="18" cy="18" rx="8" ry="14" stroke="currentColor" stroke-width="1.3"/></svg>
+          <div class="option-tile-title">Relocation to Dubai</div>
+          <div class="option-tile-sub">Visa, schools, lifestyle, community guidance</div>
+        </div>
+        <div class="option-tile" data-val="Property Management" onclick="selectTile(this,'typeGrid')">
+          <svg class="option-tile-icon" viewBox="0 0 36 36" fill="none"><rect x="4" y="8" width="28" height="24" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M11 8V4M25 8V4M4 16h28" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <div class="option-tile-title">Property Management</div>
+          <div class="option-tile-sub">Rental management and asset care</div>
+        </div>
+        <div class="option-tile" data-val="Golden Visa" onclick="selectTile(this,'typeGrid')">
+          <svg class="option-tile-icon" viewBox="0 0 36 36" fill="none"><path d="M18 4l3 7 7 1-5 5 1.5 7L18 21l-6.5 3 1.5-7-5-5 7-1L18 4z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+          <div class="option-tile-title">Golden Visa</div>
+          <div class="option-tile-sub">10-year UAE residency through property</div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:24px;">
+        <div class="panel-title" style="font-size:18px;margin-bottom:6px;">Preferred Consultation Format</div>
+        <div class="option-grid" id="formatGrid">
+          <div class="option-tile selected" data-val="In-Office (DIFC)" onclick="selectTile(this,'formatGrid')">
+            <div class="option-tile-title">In-Office</div>
+            <div class="option-tile-sub">Gate Village, DIFC</div>
+          </div>
+          <div class="option-tile" data-val="Virtual / Video Call" onclick="selectTile(this,'formatGrid')">
+            <div class="option-tile-title">Virtual</div>
+            <div class="option-tile-sub">Zoom or Teams</div>
+          </div>
+          <div class="option-tile" data-val="Phone Call" onclick="selectTile(this,'formatGrid')">
+            <div class="option-tile-title">Phone Call</div>
+            <div class="option-tile-sub">We call you</div>
+          </div>
+          <div class="option-tile" data-val="At a Property" onclick="selectTile(this,'formatGrid')">
+            <div class="option-tile-title">At a Property</div>
+            <div class="option-tile-sub">Private viewing tour</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-next" onclick="goStep(2)">
+          Continue
+          <svg width="13" height="13" fill="none" viewBox="0 0 13 13"><path d="M2 6.5h9M6.5 2.5l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 2: Date & Time -->
+    <div class="form-panel" id="step2">
+      <div class="panel-title">Choose a Date & Time</div>
+      <p class="panel-sub">Select your preferred date. We will confirm your exact time within 2 hours.</p>
+
+      <div style="margin-bottom:24px;">
+        <div class="flabel" style="margin-bottom:12px;">Preferred Date</div>
+        <div class="date-row" id="dateRow">
+          <div class="date-chip" onclick="selectChip(this,'dateRow')">Mon 10 Mar</div>
+          <div class="date-chip" onclick="selectChip(this,'dateRow')">Tue 11 Mar</div>
+          <div class="date-chip selected" onclick="selectChip(this,'dateRow')">Wed 12 Mar</div>
+          <div class="date-chip" onclick="selectChip(this,'dateRow')">Thu 13 Mar</div>
+          <div class="date-chip" onclick="selectChip(this,'dateRow')">Sat 15 Mar</div>
+          <div class="date-chip" onclick="selectChip(this,'dateRow')">Sun 16 Mar</div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:32px;">
+        <div class="flabel" style="margin-bottom:12px;">Preferred Time Slot</div>
+        <div class="time-row" id="timeRow">
+          <div class="time-chip" onclick="selectChip(this,'timeRow')">9:00 AM</div>
+          <div class="time-chip" onclick="selectChip(this,'timeRow')">10:00 AM</div>
+          <div class="time-chip selected" onclick="selectChip(this,'timeRow')">11:00 AM</div>
+          <div class="time-chip" onclick="selectChip(this,'timeRow')">12:00 PM</div>
+          <div class="time-chip" onclick="selectChip(this,'timeRow')">2:00 PM</div>
+          <div class="time-chip" onclick="selectChip(this,'timeRow')">3:00 PM</div>
+          <div class="time-chip" onclick="selectChip(this,'timeRow')">4:00 PM</div>
+          <div class="time-chip" onclick="selectChip(this,'timeRow')">5:00 PM</div>
+        </div>
+      </div>
+
+      <div class="cform">
+        <div class="fg">
+          <label class="flabel">Budget Range (AED)</label>
+          <select class="fsel" id="budgetSel">
+            <option value="">Select your budget</option>
+            <option>Under 5M</option>
+            <option>5M – 15M</option>
+            <option>15M – 30M</option>
+            <option>30M – 60M</option>
+            <option>60M – 100M</option>
+            <option>100M+</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label class="flabel">Preferred Location(s)</label>
+          <select class="fsel" id="locationSel">
+            <option value="">Any / Not sure yet</option>
+            <option>Palm Jumeirah</option>
+            <option>Downtown Dubai</option>
+            <option>Dubai Marina</option>
+            <option>Emirates Hills</option>
+            <option>DIFC</option>
+            <option>Business Bay</option>
+            <option>Jumeirah Bay Island</option>
+            <option>Bluewaters Island</option>
+            <option>Dubai Hills</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label class="flabel">Additional Notes (optional)</label>
+          <textarea class="ftxt" id="notesTxt" placeholder="Any specific properties you've seen, questions you have, or details that will help us prepare…"></textarea>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-next" onclick="goStep(3)">
+          Review & Confirm
+          <svg width="13" height="13" fill="none" viewBox="0 0 13 13"><path d="M2 6.5h9M6.5 2.5l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="btn-back" onclick="goStep(1)">
+          <svg width="11" height="11" fill="none" viewBox="0 0 11 11"><path d="M9 5.5H1M4.5 2l-3.5 3.5L4.5 9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Back
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 3: Personal Details + Confirm -->
+    <div class="form-panel" id="step3">
+      <div class="panel-title">Your Details</div>
+      <p class="panel-sub">Almost done — we need a few details to confirm your booking.</p>
+
+      <form class="cform" onsubmit="return false">
+        <div class="frow">
+          <div class="fg"><label class="flabel">First Name</label><input class="finput" id="fName" placeholder="Alexander" /></div>
+          <div class="fg"><label class="flabel">Last Name</label><input class="finput" id="lName" placeholder="Crawford" /></div>
+        </div>
+        <div class="fg"><label class="flabel">Email Address</label><input type="email" class="finput" id="emailIn" placeholder="your@email.com" /></div>
+        <div class="fg"><label class="flabel">Phone / WhatsApp</label><input type="tel" class="finput" id="phoneIn" placeholder="+971 50 000 0000" /></div>
+        <div class="fg"><label class="flabel">Nationality</label><input class="finput" id="nationIn" placeholder="British / Indian / UAE etc." /></div>
+      </form>
+
+      <div style="height:28px;"></div>
+
+      <div class="confirm-box">
+        <div class="confirm-title">Booking Summary</div>
+        <div class="confirm-row"><span class="confirm-key">Consultation Type</span><span class="confirm-val" id="sumType">Buying a Property</span></div>
+        <div class="confirm-row"><span class="confirm-key">Format</span><span class="confirm-val" id="sumFormat">In-Office (DIFC)</span></div>
+        <div class="confirm-row"><span class="confirm-key">Date</span><span class="confirm-val" id="sumDate">Wed 12 Mar</span></div>
+        <div class="confirm-row"><span class="confirm-key">Time</span><span class="confirm-val" id="sumTime">11:00 AM</span></div>
+        <div class="confirm-row"><span class="confirm-key">Location Preference</span><span class="confirm-val" id="sumLoc">—</span></div>
+        <div class="confirm-row"><span class="confirm-key">Budget</span><span class="confirm-val" id="sumBudget">—</span></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-next" onclick="submitBooking()">
+          Confirm Booking
+          <svg width="13" height="13" fill="none" viewBox="0 0 13 13"><path d="M2 6.5h9M6.5 2.5l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="btn-back" onclick="goStep(2)">
+          <svg width="11" height="11" fill="none" viewBox="0 0 11 11"><path d="M9 5.5H1M4.5 2l-3.5 3.5L4.5 9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Back
+        </button>
+      </div>
+    </div>
+
+    <!-- SUCCESS STATE -->
+    <div class="success-state" id="successState">
+      <div class="success-icon">
+        <svg width="28" height="28" fill="none" viewBox="0 0 28 28"><path d="M5 14l7 7L23 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h2 class="success-title">Consultation <em>Confirmed</em></h2>
+      <p class="success-sub">Your booking has been received. Your dedicated advisor will contact you within 2 hours to confirm the appointment details and answer any initial questions.</p>
+      <div class="success-actions">
+        <a href="properties.html" class="btn-gold">Browse Properties <svg width="13" height="13" fill="none" viewBox="0 0 13 13"><path d="M2 6.5h9M6.5 2.5l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a href="index.html" class="btn-outline-ink">Return Home <svg width="13" height="13" fill="none" viewBox="0 0 13 13"><path d="M2 6.5h9M6.5 2.5l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+    </div>
+
+  </div><!-- /split-right -->
+</div><!-- /split-page -->
+
+<!-- WHY US STRIP -->
+<div class="why-strip">
+  <div class="why-strip-inner">
+    <div class="why-item reveal">
+      <div class="why-n">01</div>
+      <div class="why-title">Complimentary</div>
+      <p class="why-text">No fees, no commitments. Our initial consultations are always free of charge.</p>
+    </div>
+    <div class="why-item reveal d1">
+      <div class="why-n">02</div>
+      <div class="why-title">Fully Confidential</div>
+      <p class="why-text">All discussions are strictly private. NDA available on request for ultra-HNW clients.</p>
+    </div>
+    <div class="why-item reveal d2">
+      <div class="why-n">03</div>
+      <div class="why-title">Expert Advisors</div>
+      <p class="why-text">You'll be matched with a specialist whose expertise aligns with your specific goals.</p>
+    </div>
+    <div class="why-item reveal d3">
+      <div class="why-n">04</div>
+      <div class="why-title">Off-Market Access</div>
+      <p class="why-text">Gain access to properties never listed publicly — only available through our network.</p>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft-top">
+    <div>
+      <span class="ft-logo">TOMS <em>Properties</em></span>
+      <p class="ft-tagline">Dubai's premier luxury real estate house, dedicated to exceptional living since 2010.</p>
+      <div class="ft-socials">
+        <a href="#" class="soc"><svg width="15" height="15" fill="none" viewBox="0 0 15 15"><rect x="2" y="2" width="11" height="11" rx="3" stroke="currentColor" stroke-width="1.2"/><circle cx="7.5" cy="7.5" r="2.8" stroke="currentColor" stroke-width="1.2"/><circle cx="11.2" cy="3.8" r=".7" fill="currentColor"/></svg></a>
+        <a href="#" class="soc"><svg width="15" height="15" fill="none" viewBox="0 0 15 15"><rect x="2" y="2" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M5 7v4M5 5v.5M7.5 11V9c0-.83.42-1.5 1.5-1.5s1.5.67 1.5 1.5V11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></a>
+        <a href="#" class="soc"><svg width="15" height="15" fill="none" viewBox="0 0 15 15"><path d="M7.5 2C4.46 2 2 4.46 2 7.5c0 1.12.33 2.16.89 3.04L2 13l2.46-.89A5.48 5.48 0 007.5 13c3.04 0 5.5-2.46 5.5-5.5S10.54 2 7.5 2z" stroke="currentColor" stroke-width="1.2"/></svg></a>
+        <a href="#" class="soc"><svg width="15" height="15" fill="none" viewBox="0 0 15 15"><path d="M3 3l9 9M12 3L3 12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></a>
+      </div>
+    </div>
+    <div>
+      <div class="ft-col-h">Navigate</div>
+      <ul class="ft-links">
+        <li><a href="philosophy.html">Our Philosophy</a></li>
+        <li><a href="properties.html">Properties</a></li>
+        <li><a href="neighborhoods.html">Neighborhoods</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="ft-col-h">Locations</div>
+      <ul class="ft-links">
+        <li><a href="neighborhoods.html#palm-jumeirah">Palm Jumeirah</a></li>
+        <li><a href="neighborhoods.html#downtown">Downtown Dubai</a></li>
+        <li><a href="neighborhoods.html#marina">Dubai Marina</a></li>
+        <li><a href="neighborhoods.html#emirates-hills">Emirates Hills</a></li>
+        <li><a href="neighborhoods.html#difc">DIFC</a></li>
+        <li><a href="neighborhoods.html#business-bay">Business Bay</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="ft-col-h">Services</div>
+      <ul class="ft-links">
+        <li><a href="services.html">Luxury Sales</a></li>
+        <li><a href="services.html">Investment Advisory</a></li>
+        <li><a href="services.html">Property Management</a></li>
+        <li><a href="services.html">Relocation Concierge</a></li>
+        <li><a href="services.html">Off-Plan Projects</a></li>
+        <li><a href="services.html">Golden Visa Advisory</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="ft-bot">
+    <div class="ft-copy">© 2026 Toms Properties LLC. RERA Registered. All rights reserved.</div>
+    <div class="ft-legal"><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Cookies</a></div>
+  </div>
+</footer>
+
+<script>
+// LOADER
+(function(){
+  const prog=document.getElementById('ldProg'),pct=document.getElementById('ldPct'),ldr=document.getElementById('loader');
+  let v=0;
+  const t=setInterval(()=>{v+=Math.random()*9+2;if(v>=100){v=100;clearInterval(t);setTimeout(()=>ldr.classList.add('out'),350);}prog.style.right=(100-v)+'%';pct.textContent=Math.floor(v)+'%';},55);
+})();
+
+// CURSOR
+(function(){
+  const dot=document.getElementById('cur-dot'),ring=document.getElementById('cur-ring');
+  let rx=0,ry=0,dx=0,dy=0;
+  document.addEventListener('mousemove',e=>{dx=e.clientX;dy=e.clientY;dot.style.left=dx+'px';dot.style.top=dy+'px';});
+  (function loop(){rx+=(dx-rx)*.13;ry+=(dy-ry)*.13;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop);})();
+  document.querySelectorAll('a,button,.option-tile,.date-chip,.time-chip,.why-item').forEach(el=>{
+    el.addEventListener('mouseenter',()=>document.body.classList.add('cur-lg'));
+    el.addEventListener('mouseleave',()=>document.body.classList.remove('cur-lg'));
+  });
+})();
+
+// NAV SCROLL
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',window.scrollY>60),{passive:true});
+
+// REVEAL
+(function(){
+  const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target);}}),{threshold:.1});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+})();
+
+// OPTION TILE SELECT
+function selectTile(tile, gridId) {
+  document.querySelectorAll('#'+gridId+' .option-tile').forEach(t=>t.classList.remove('selected'));
+  tile.classList.add('selected');
+}
+
+// CHIP SELECT
+function selectChip(chip, rowId) {
+  document.querySelectorAll('#'+rowId+' .date-chip, #'+rowId+' .time-chip').forEach(c=>c.classList.remove('selected'));
+  chip.classList.add('selected');
+}
+
+// STEP NAVIGATION
+let curStep = 1;
+function goStep(n) {
+  // Hide all panels
+  document.querySelectorAll('.form-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('step'+n).classList.add('active');
+
+  // Update progress dots
+  for(let i=1;i<=3;i++){
+    const dot=document.getElementById('dot'+i);
+    dot.classList.remove('active','done');
+    if(i<n) dot.classList.add('done');
+    else if(i===n) dot.classList.add('active');
+  }
+  for(let i=1;i<=2;i++){
+    const conn=document.getElementById('conn'+i);
+    conn.classList.toggle('done',i<n);
+  }
+
+  curStep=n;
+
+  // If going to step 3, fill summary
+  if(n===3) fillSummary();
+
+  // Scroll to top of right panel
+  document.querySelector('.split-right').scrollTo({top:0,behavior:'smooth'});
+}
+
+function fillSummary() {
+  const typeEl=document.querySelector('#typeGrid .option-tile.selected');
+  const formatEl=document.querySelector('#formatGrid .option-tile.selected');
+  const dateEl=document.querySelector('#dateRow .selected');
+  const timeEl=document.querySelector('#timeRow .selected');
+  document.getElementById('sumType').textContent = typeEl ? typeEl.dataset.val : '—';
+  document.getElementById('sumFormat').textContent = formatEl ? formatEl.dataset.val : '—';
+  document.getElementById('sumDate').textContent = dateEl ? dateEl.textContent : '—';
+  document.getElementById('sumTime').textContent = timeEl ? timeEl.textContent : '—';
+  const loc=document.getElementById('locationSel');
+  document.getElementById('sumLoc').textContent = loc && loc.value ? loc.value : '—';
+  const budget=document.getElementById('budgetSel');
+  document.getElementById('sumBudget').textContent = budget && budget.value ? 'AED '+budget.value : '—';
+}
+
+function submitBooking() {
+  // Hide form panels and progress
+  document.querySelectorAll('.form-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('stepProgress').style.display='none';
+  document.querySelector('.form-header').style.display='none';
+  document.getElementById('successState').classList.add('show');
+}
+</script>
+</body>
+</html>

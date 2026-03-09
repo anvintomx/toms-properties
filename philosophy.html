@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Our Philosophy — Toms Properties</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --gold:#B5893A; --cream:#FAFAF5; --ink:#1C1810;
+    --muted:#8A8070; --white:#FFFFFF; --ivory:#F5F3EE;
+    --border:rgba(28,24,16,.1); --border-light:rgba(28,24,16,.06);
+  }
+  *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; }
+  body { font-family:'DM Sans',sans-serif; background:var(--cream); color:var(--ink); cursor:none; overflow-x:hidden; }
+  img { display:block; }
+  a { cursor:none; }
+
+  /* CURSOR */
+  #cur-dot {
+    position:fixed; width:7px; height:7px;
+    background:var(--gold); border-radius:50%;
+    pointer-events:none; z-index:9999;
+    transform:translate(-50%,-50%);
+    transition:opacity .2s;
+  }
+  #cur-ring {
+    position:fixed; width:36px; height:36px;
+    border:1.5px solid rgba(181,137,58,.55);
+    border-radius:50%;
+    pointer-events:none; z-index:9998;
+    transform:translate(-50%,-50%);
+    transition:width .35s cubic-bezier(.25,.46,.45,.94),
+                height .35s cubic-bezier(.25,.46,.45,.94),
+                border-color .3s, background .3s;
+  }
+  body.cur-lg #cur-ring {
+    width:56px; height:56px;
+    border-color:rgba(181,137,58,.7);
+    background:rgba(181,137,58,.06);
+  }
+
+  /* LOADER */
+  #loader {
+    position:fixed; inset:0; background:var(--white);
+    z-index:10000; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:28px;
+    transition:opacity .7s, visibility .7s;
+  }
+  #loader.out { opacity:0; visibility:hidden; }
+  .ld-logo { font-family:'Cormorant Garamond',serif; font-size:30px; font-weight:400; letter-spacing:.14em; text-transform:uppercase; color:var(--ink); }
+  .ld-logo em { color:var(--gold); font-style:normal; }
+  .ld-bar { width:180px; height:1px; background:rgba(181,137,58,.2); position:relative; overflow:hidden; }
+  .ld-prog { position:absolute; inset:0 100% 0 0; background:var(--gold); transition:right .08s linear; }
+  .ld-pct { font-size:11px; letter-spacing:.2em; color:var(--muted); }
+
+  /* NAV */
+  #nav {
+    position:fixed; top:0; left:0; right:0; z-index:900;
+    padding:30px 56px;
+    display:flex; align-items:center; justify-content:space-between;
+    transition:background .4s, padding .35s, box-shadow .4s;
+  }
+  #nav.scrolled {
+    background:rgba(250,250,245,.96);
+    backdrop-filter:blur(18px);
+    padding:16px 56px;
+    box-shadow:0 1px 0 var(--border-light), 0 4px 24px rgba(28,24,16,.05);
+  }
+  .nav-logo { font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:500; letter-spacing:.1em; color:var(--ink); text-transform:uppercase; text-decoration:none; }
+  .nav-logo em { color:var(--gold); font-style:normal; }
+  .nav-links { display:flex; gap:36px; list-style:none; }
+  .nav-links a { font-size:10.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); text-decoration:none; transition:color .25s; position:relative; }
+  .nav-links a::after { content:''; position:absolute; bottom:-3px; left:0; width:0; height:1px; background:var(--gold); transition:width .3s cubic-bezier(.25,.46,.45,.94); }
+  .nav-links a:hover { color:var(--gold); }
+  .nav-links a:hover::after { width:100%; }
+  .nav-links a.active { color:var(--gold); }
+  .nav-links a.active::after { width:100%; }
+  .nav-cta { font-size:10.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--white); background:var(--ink); padding:11px 24px; text-decoration:none; transition:background .3s; }
+  .nav-cta:hover { background:var(--gold); }
+
+  /* PAGE HERO */
+  .page-hero {
+    height:72vh; min-height:560px; position:relative; overflow:hidden;
+    display:flex; align-items:flex-end;
+  }
+  .page-hero-bg {
+    position:absolute; inset:0;
+    background-image:url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1920&q=85&fit=crop&auto=format');
+    background-size:cover; background-position:center 30%;
+    transform:scale(1.05);
+    transition:transform 9s ease-out;
+  }
+  .page-hero-bg.loaded { transform:scale(1); }
+  .page-hero-grad {
+    position:absolute; inset:0;
+    background:linear-gradient(to bottom, rgba(250,250,245,0) 0%, rgba(250,250,245,.05) 40%, rgba(250,250,245,.7) 75%, rgba(250,250,245,1) 100%);
+  }
+  .page-hero-side {
+    position:absolute; inset:0;
+    background:radial-gradient(ellipse at 15% 85%, rgba(250,250,245,.7) 0%, transparent 50%);
+  }
+  .hero-content-rel { position:relative; z-index:2; padding:0 56px 80px; max-width:900px; }
+  .hero-eyebrow { display:inline-flex; align-items:center; gap:14px; margin-bottom:24px; }
+  .hero-eyebrow-line { width:32px; height:1px; background:var(--gold); }
+  .hero-eyebrow span { font-size:9.5px; letter-spacing:.3em; text-transform:uppercase; color:var(--gold); }
+  .hero-title { font-family:'Cormorant Garamond',serif; font-size:clamp(52px,8vw,110px); font-weight:300; letter-spacing:-.03em; line-height:.88; color:var(--ink); }
+  .hero-title em { font-style:italic; color:var(--gold); }
+  .breadcrumb { display:flex; align-items:center; gap:10px; margin-bottom:32px; }
+  .breadcrumb a { font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); text-decoration:none; transition:color .25s; }
+  .breadcrumb a:hover { color:var(--gold); }
+  .breadcrumb span { font-size:10px; color:rgba(138,128,112,.4); }
+
+  /* SECTION COMMONS */
+  .sec-label { display:inline-flex; align-items:center; gap:14px; margin-bottom:20px; }
+  .sec-label-line { width:32px; height:1px; background:var(--gold); }
+  .sec-label span { font-size:9.5px; letter-spacing:.3em; text-transform:uppercase; color:var(--gold); }
+  .sec-title { font-family:'Cormorant Garamond',serif; font-size:clamp(38px,5vw,64px); font-weight:300; letter-spacing:-.03em; line-height:.95; color:var(--ink); }
+  .sec-title em { font-style:italic; color:var(--gold); }
+  .gold-hr { width:48px; height:1px; background:linear-gradient(90deg,var(--gold),transparent); margin:32px 0; }
+
+  /* MANIFESTO */
+  #manifesto { padding:100px 56px; background:var(--white); display:grid; grid-template-columns:1fr 1fr; gap:100px; align-items:center; }
+  .manifesto-text { }
+  .manifesto-body { font-size:15px; line-height:2; color:var(--muted); margin-bottom:20px; }
+  .manifesto-sig { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:30px; color:var(--gold); margin-top:40px; }
+  .manifesto-img-wrap { position:relative; }
+  .manifesto-main-img { width:100%; aspect-ratio:4/5; object-fit:cover; box-shadow:0 32px 80px rgba(28,24,16,.12), 0 8px 24px rgba(28,24,16,.07); }
+  .manifesto-float { position:absolute; bottom:-36px; left:-36px; width:190px; height:220px; object-fit:cover; border:4px solid var(--white); box-shadow:0 12px 40px rgba(28,24,16,.15); }
+  .manifesto-badge { position:absolute; top:28px; right:-24px; background:var(--white); border:1px solid var(--border); padding:18px 24px; text-align:center; box-shadow:0 8px 32px rgba(28,24,16,.1); }
+  .manifesto-badge .n { font-family:'Cormorant Garamond',serif; font-size:38px; color:var(--gold); display:block; line-height:1; }
+  .manifesto-badge .l { font-size:8.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); margin-top:4px; display:block; }
+
+  /* STATS STRIP */
+  .stats-strip { background:var(--ink); padding:60px 56px; display:grid; grid-template-columns:repeat(4,1fr); gap:0; }
+  .stat-item { padding:20px 40px; border-right:1px solid rgba(255,255,255,.08); text-align:center; }
+  .stat-item:last-child { border-right:none; }
+  .stat-n { font-family:'Cormorant Garamond',serif; font-size:52px; font-weight:300; color:var(--gold); display:block; line-height:1; }
+  .stat-l { font-size:9.5px; letter-spacing:.2em; text-transform:uppercase; color:rgba(250,250,245,.4); margin-top:8px; display:block; }
+
+  /* PILLARS */
+  #pillars { padding:120px 56px; background:var(--cream); }
+  .pillars-grid { margin-top:72px; display:grid; grid-template-columns:repeat(3,1fr); gap:3px; }
+  .pillar-card { background:var(--white); padding:52px 42px; position:relative; overflow:hidden; }
+  .pillar-card::after { content:''; position:absolute; bottom:0; left:0; right:0; height:2px; background:linear-gradient(90deg,var(--gold),transparent); transform:scaleX(0); transform-origin:left; transition:transform .45s cubic-bezier(.25,.46,.45,.94); }
+  .pillar-card:hover::after { transform:scaleX(1); }
+  .pillar-num { font-family:'Cormorant Garamond',serif; font-size:72px; font-weight:300; color:rgba(181,137,58,.1); line-height:1; margin-bottom:24px; }
+  .pillar-icon { width:46px; height:46px; color:var(--gold); margin-bottom:28px; }
+  .pillar-name { font-family:'Cormorant Garamond',serif; font-size:26px; font-weight:400; color:var(--ink); margin-bottom:16px; line-height:1.2; }
+  .pillar-body { font-size:13.5px; line-height:1.9; color:var(--muted); }
+
+  /* STORY TIMELINE */
+  #story { padding:120px 56px; background:var(--white); }
+  .timeline { margin-top:72px; position:relative; }
+  .timeline::before { content:''; position:absolute; left:50%; top:0; bottom:0; width:1px; background:linear-gradient(to bottom,var(--gold),rgba(181,137,58,.1)); transform:translateX(-50%); }
+  .tl-item { display:grid; grid-template-columns:1fr 60px 1fr; gap:0; align-items:start; margin-bottom:80px; }
+  .tl-item:last-child { margin-bottom:0; }
+  .tl-content { padding:0 48px; }
+  .tl-item.right .tl-content:first-child { grid-column:3; order:3; }
+  .tl-center { display:flex; flex-direction:column; align-items:center; gap:0; position:relative; z-index:1; }
+  .tl-dot { width:14px; height:14px; border-radius:50%; background:var(--gold); border:3px solid var(--white); box-shadow:0 0 0 2px var(--gold); margin-top:8px; }
+  .tl-year { font-family:'Cormorant Garamond',serif; font-size:11px; letter-spacing:.2em; color:var(--gold); margin-top:10px; text-transform:uppercase; }
+  .tl-title { font-family:'Cormorant Garamond',serif; font-size:24px; font-weight:400; color:var(--ink); margin-bottom:12px; line-height:1.2; }
+  .tl-body { font-size:13px; line-height:1.85; color:var(--muted); }
+  .tl-img { width:100%; height:200px; object-fit:cover; margin-bottom:16px; box-shadow:0 8px 32px rgba(28,24,16,.1); }
+
+  /* DARK QUOTE STRIP */
+  .quote-strip { background:var(--ink); padding:100px 56px; text-align:center; position:relative; overflow:hidden; }
+  .quote-strip-q { font-family:'Cormorant Garamond',serif; font-size:240px; color:rgba(181,137,58,.05); position:absolute; top:-40px; left:50%; transform:translateX(-50%); line-height:.6; pointer-events:none; user-select:none; }
+  .quote-text { font-family:'Cormorant Garamond',serif; font-size:clamp(28px,4vw,58px); font-weight:300; font-style:italic; color:var(--white); max-width:860px; margin:0 auto 32px; line-height:1.3; position:relative; z-index:1; }
+  .quote-text em { color:var(--gold); font-style:normal; }
+  .quote-attr { font-size:11px; letter-spacing:.25em; text-transform:uppercase; color:rgba(250,250,245,.35); position:relative; z-index:1; }
+
+  /* TEAM */
+  #team { padding:120px 56px; background:var(--cream); }
+  .team-grid { margin-top:64px; display:grid; grid-template-columns:repeat(4,1fr); gap:24px; }
+  .team-card { background:var(--white); overflow:hidden; }
+  .team-img-wrap { position:relative; height:340px; overflow:hidden; }
+  .team-img-wrap img { width:100%; height:100%; object-fit:cover; transition:transform .7s cubic-bezier(.25,.46,.45,.94); }
+  .team-card:hover .team-img-wrap img { transform:scale(1.05); }
+  .team-img-grad { position:absolute; inset:0; background:linear-gradient(to top, rgba(28,24,16,.6) 0%, transparent 55%); }
+  .team-body { padding:28px 28px 24px; }
+  .team-name { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:400; color:var(--ink); margin-bottom:4px; }
+  .team-role { font-size:9.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); margin-bottom:14px; }
+  .team-bio { font-size:12.5px; line-height:1.8; color:var(--muted); }
+
+  /* AWARDS */
+  #awards { padding:100px 56px; background:var(--white); }
+  .awards-grid { margin-top:64px; display:grid; grid-template-columns:repeat(3,1fr); gap:3px; }
+  .award-item { padding:44px 40px; border:1px solid var(--border-light); background:var(--cream); display:flex; flex-direction:column; gap:16px; transition:box-shadow .3s, background .3s; }
+  .award-item:hover { background:var(--white); box-shadow:0 12px 48px rgba(28,24,16,.07); }
+  .award-year { font-size:9.5px; letter-spacing:.25em; text-transform:uppercase; color:var(--gold); }
+  .award-name { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:400; color:var(--ink); line-height:1.25; }
+  .award-org { font-size:12px; color:var(--muted); }
+  .award-icon { width:36px; height:1px; background:var(--gold); margin-top:4px; }
+
+  /* CTA */
+  .cta-strip { padding:120px 56px; background:var(--ivory); display:grid; grid-template-columns:1fr auto; gap:60px; align-items:center; }
+  .cta-h { font-family:'Cormorant Garamond',serif; font-size:clamp(36px,4.5vw,60px); font-weight:300; letter-spacing:-.03em; line-height:.95; color:var(--ink); }
+  .cta-h em { font-style:italic; color:var(--gold); }
+  .cta-p { font-size:14px; line-height:1.9; color:var(--muted); margin-top:20px; max-width:480px; }
+  .cta-btns { display:flex; gap:16px; align-items:center; flex-shrink:0; }
+  .btn-dark { display:inline-flex; align-items:center; gap:12px; background:var(--ink); color:var(--white); font-size:10.5px; letter-spacing:.2em; text-transform:uppercase; padding:16px 32px; text-decoration:none; transition:background .3s, transform .15s; }
+  .btn-dark:hover { background:var(--gold); transform:translateY(-1px); }
+  .btn-outline-gold { display:inline-flex; align-items:center; gap:10px; color:var(--gold); font-size:10.5px; letter-spacing:.18em; text-transform:uppercase; text-decoration:none; border-bottom:1px solid rgba(181,137,58,.4); padding-bottom:2px; transition:gap .25s, border-color .25s; }
+  .btn-outline-gold:hover { gap:16px; border-color:var(--gold); }
+
+  /* FOOTER */
+  footer { background:var(--ink); color:rgba(250,250,245,.55); padding:80px 56px 36px; }
+  .ft-top { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:56px; padding-bottom:56px; border-bottom:1px solid rgba(255,255,255,.08); margin-bottom:36px; }
+  .ft-logo { font-family:'Cormorant Garamond',serif; font-size:24px; font-weight:400; letter-spacing:.08em; color:var(--white); text-transform:uppercase; margin-bottom:14px; display:block; }
+  .ft-logo em { color:var(--gold); font-style:normal; }
+  .ft-tagline { font-size:12.5px; line-height:1.9; color:rgba(250,250,245,.35); max-width:230px; margin-bottom:28px; }
+  .ft-socials { display:flex; gap:10px; }
+  .soc { width:34px; height:34px; border:1px solid rgba(255,255,255,.1); display:flex; align-items:center; justify-content:center; color:rgba(250,250,245,.35); text-decoration:none; transition:border-color .25s, color .25s; }
+  .soc:hover { border-color:var(--gold); color:var(--gold); }
+  .ft-col-h { font-size:9.5px; letter-spacing:.25em; text-transform:uppercase; color:var(--gold); margin-bottom:22px; }
+  .ft-links { list-style:none; display:flex; flex-direction:column; gap:12px; }
+  .ft-links a { font-size:12.5px; color:rgba(250,250,245,.35); text-decoration:none; transition:color .25s; }
+  .ft-links a:hover { color:var(--gold); }
+  .ft-bot { display:flex; justify-content:space-between; align-items:center; }
+  .ft-copy { font-size:10.5px; color:rgba(250,250,245,.2); }
+  .ft-legal { display:flex; gap:22px; }
+  .ft-legal a { font-size:10.5px; color:rgba(250,250,245,.2); text-decoration:none; transition:color .25s; }
+  .ft-legal a:hover { color:var(--gold); }
+
+  /* REVEAL */
+  .reveal { opacity:0; transform:translateY(36px); transition:opacity .85s cubic-bezier(.16,1,.3,1), transform .85s cubic-bezier(.16,1,.3,1); }
+  .reveal.visible { opacity:1; transform:none; }
+  .d1 { transition-delay:.1s; } .d2 { transition-delay:.2s; }
+  .d3 { transition-delay:.3s; } .d4 { transition-delay:.4s; }
+
+  /* KEYFRAMES */
+  @keyframes fadeUp { to { opacity:1; transform:translateY(0); } }
+  @keyframes slideUp { to { opacity:1; transform:translateY(0); } }
+
+  /* RESPONSIVE */
+  @media(max-width:1100px){
+    #nav { padding:20px 24px; } #nav.scrolled { padding:14px 24px; }
+    .nav-links { display:none; }
+    #manifesto { grid-template-columns:1fr; padding:60px 24px; gap:48px; }
+    .manifesto-img-wrap { display:none; }
+    .stats-strip { grid-template-columns:1fr 1fr; padding:40px 24px; gap:0; }
+    #pillars { padding:80px 24px; }
+    .pillars-grid { grid-template-columns:1fr; }
+    #story { padding:80px 24px; }
+    .timeline::before { display:none; }
+    .tl-item { grid-template-columns:1fr; gap:16px; }
+    .tl-center { flex-direction:row; justify-content:flex-start; }
+    .tl-content { padding:0; }
+    .quote-strip { padding:60px 24px; }
+    #team { padding:80px 24px; }
+    .team-grid { grid-template-columns:1fr 1fr; }
+    #awards { padding:60px 24px; }
+    .awards-grid { grid-template-columns:1fr; }
+    .cta-strip { grid-template-columns:1fr; padding:80px 24px; gap:40px; }
+    .cta-btns { flex-direction:column; align-items:flex-start; }
+    footer { padding:60px 24px 28px; }
+    .ft-top { grid-template-columns:1fr 1fr; gap:36px; }
+    .hero-content-rel { padding:0 24px 60px; }
+  }
+  @media(max-width:640px){
+    .team-grid { grid-template-columns:1fr; }
+    .stats-strip { grid-template-columns:1fr; }
+    .ft-top { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="ld-logo">TOMS <em>Properties</em></div>
+  <div class="ld-bar"><div class="ld-prog" id="ldProg"></div></div>
+  <div class="ld-pct" id="ldPct">0%</div>
+</div>
+
+<!-- CURSOR -->
+<div id="cur-dot"></div>
+<div id="cur-ring"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="index.html" class="nav-logo">TOMS <em>Properties</em></a>
+  <ul class="nav-links">
+    <li><a href="philosophy.html" class="active">Philosophy</a></li>
+    <li><a href="properties.html">Properties</a></li>
+    <li><a href="neighborhoods.html">Locations</a></li>
+    <li><a href="services.html">Services</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <a href="consultation.html" class="nav-cta">Book Consultation</a>
+</nav>
+
+<!-- PAGE HERO -->
+<div class="page-hero">
+  <div class="page-hero-bg" id="heroBg"></div>
+  <div class="page-hero-grad"></div>
+  <div class="page-hero-side"></div>
+  <div class="hero-content-rel">
+    <nav class="breadcrumb" style="opacity:0;animation:fadeUp .6s .1s forwards cubic-bezier(.16,1,.3,1)">
+      <a href="index.html">Home</a>
+      <span>›</span>
+      <a href="philosophy.html">Philosophy</a>
+    </nav>
+    <div class="hero-eyebrow" style="opacity:0;animation:fadeUp .7s .2s forwards cubic-bezier(.16,1,.3,1)">
+      <div class="hero-eyebrow-line"></div>
+      <span>Our Story & Values</span>
+    </div>
+    <h1 class="hero-title" style="opacity:0;animation:fadeUp .9s .35s forwards cubic-bezier(.16,1,.3,1)">
+      Beyond<br><em>Transactions.</em><br>Legacies.
+    </h1>
+  </div>
+</div>
+
+<!-- MANIFESTO -->
+<section id="manifesto">
+  <div class="manifesto-text">
+    <div class="sec-label reveal"><div class="sec-label-line"></div><span>Our Philosophy</span></div>
+    <h2 class="sec-title reveal d1">A Different<br>Way of <em>Thinking</em><br>About Property</h2>
+    <div class="gold-hr reveal d2"></div>
+    <p class="manifesto-body reveal d2">For over fourteen years, Toms Properties has operated by a single conviction: the finest real estate isn't just an address — it's the architecture of a life. Every property we represent has been personally assessed not only for its investment credentials, but for its capacity to become a stage for human flourishing.</p>
+    <p class="manifesto-body reveal d3">We do not believe in volume. We believe in precision. Our portfolio is intentionally curated — fewer properties, each held to an uncompromising standard. This means our clients receive not a catalogue, but a considered selection matched to who they are, what they aspire to, and what will serve them for generations.</p>
+    <p class="manifesto-body reveal d3">Dubai is not merely our market — it is our passion. We know this city in all its dimensions: its light at dawn over the Palm, the energy of Downtown at midnight, the quiet prestige of Emirates Hills on a still afternoon. We are not agents who sell Dubai. We are Dubaiians who happen to sell homes.</p>
+    <div class="about-sig manifesto-sig reveal d4">— Tom Al-Rashidi, Founder</div>
+  </div>
+  <div class="manifesto-img-wrap reveal d2">
+    <img class="manifesto-main-img"
+      src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800&q=85&fit=crop&auto=format"
+      alt="Dubai Luxury Interior" />
+    <img class="manifesto-float"
+      src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=400&q=85&fit=crop&crop=top&auto=format"
+      alt="Dubai Skyline" />
+    <div class="manifesto-badge">
+      <span class="n">#1</span>
+      <span class="l">Luxury Agency<br>Dubai 2024</span>
+    </div>
+  </div>
+</section>
+
+<!-- STATS STRIP -->
+<div class="stats-strip">
+  <div class="stat-item reveal">
+    <span class="stat-n" data-count="850" data-suffix="+">0</span>
+    <span class="stat-l">Properties Sold</span>
+  </div>
+  <div class="stat-item reveal d1">
+    <span class="stat-n" data-count="14" data-suffix="+">0</span>
+    <span class="stat-l">Years in Dubai</span>
+  </div>
+  <div class="stat-item reveal d2">
+    <span class="stat-n" data-count="98" data-suffix="%">0</span>
+    <span class="stat-l">Client Satisfaction</span>
+  </div>
+  <div class="stat-item reveal d3">
+    <span class="stat-n" data-count="42" data-suffix="B+">0</span>
+    <span class="stat-l">AED in Transactions</span>
+  </div>
+</div>
+
+<!-- PILLARS -->
+<section id="pillars">
+  <div class="sec-label reveal"><div class="sec-label-line"></div><span>Core Values</span></div>
+  <h2 class="sec-title reveal d1">The Pillars of<br>Everything We <em>Do</em></h2>
+  <div class="pillars-grid" style="margin-top:72px">
+
+    <div class="pillar-card reveal">
+      <div class="pillar-num">01</div>
+      <svg class="pillar-icon" viewBox="0 0 46 46" fill="none">
+        <path d="M23 4L4 18v24h38V18L23 4z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+        <rect x="17" y="28" width="12" height="14" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M17 20h12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+      <div class="pillar-name">Absolute Discretion</div>
+      <p class="pillar-body">Privacy is not a service we offer — it is a principle we hold sacred. Our clients' identities, transactions, and intentions are protected with the same rigour they apply to their own most sensitive affairs. Every member of our team operates under strict confidentiality as a condition of their engagement.</p>
+    </div>
+
+    <div class="pillar-card reveal d1">
+      <div class="pillar-num">02</div>
+      <svg class="pillar-icon" viewBox="0 0 46 46" fill="none">
+        <circle cx="23" cy="23" r="18" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M23 12v11l7 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M10 30h26" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+      <div class="pillar-name">Unhurried Excellence</div>
+      <p class="pillar-body">We do not rush transactions to hit targets. The right match between a client and a property takes as long as it takes — and we believe deeply that patience produces the finest outcomes. Our advisors are rewarded for the quality of relationships, not the quantity of deals closed in a quarter.</p>
+    </div>
+
+    <div class="pillar-card reveal d2">
+      <div class="pillar-num">03</div>
+      <svg class="pillar-icon" viewBox="0 0 46 46" fill="none">
+        <path d="M12 34l10-20 10 20" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M15 28h14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        <circle cx="32" cy="16" r="6" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M30 16l1.5 1.5L34 14" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="pillar-name">Integrity Above Commission</div>
+      <p class="pillar-body">We have turned down transactions — and the fees that accompanied them — because the property was not the right fit for the client. This is not a sacrifice we make reluctantly. It is the foundation of our reputation. A client who trusts us will return, and bring others. Commission alone never will.</p>
+    </div>
+
+    <div class="pillar-card reveal">
+      <div class="pillar-num">04</div>
+      <svg class="pillar-icon" viewBox="0 0 46 46" fill="none">
+        <path d="M8 38V20M18 38V12M28 38V24M38 38V8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M6 8l8 8 10-12 14 10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="pillar-name">Data-Led Vision</div>
+      <p class="pillar-body">Intuition refined by two decades in Dubai real estate meets proprietary market intelligence. We analyse transaction data, development pipelines, district trajectories, and global capital flows so that every recommendation we make is grounded in evidence — not enthusiasm. Emotion should inform the home; data should validate the investment.</p>
+    </div>
+
+    <div class="pillar-card reveal d1">
+      <div class="pillar-num">05</div>
+      <svg class="pillar-icon" viewBox="0 0 46 46" fill="none">
+        <circle cx="23" cy="16" r="8" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M8 40c0-8.28 6.72-15 15-15s15 6.72 15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M30 14l2 2 5-5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="pillar-name">The Long Relationship</div>
+      <p class="pillar-body">Many of our clients purchased their first Dubai property with us in 2012. Today we manage their portfolios, have helped their children find first homes, and count their referrals as our highest honour. We do not measure success by a single sale. We measure it by the arc of a relationship across decades and generations.</p>
+    </div>
+
+    <div class="pillar-card reveal d2">
+      <div class="pillar-num">06</div>
+      <svg class="pillar-icon" viewBox="0 0 46 46" fill="none">
+        <rect x="6" y="6" width="34" height="34" rx="3" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M6 16h34M16 6v10M30 6v10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M14 26l4 4 14-8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="pillar-name">Flawless Execution</div>
+      <p class="pillar-body">Vision without execution is merely daydreaming. Once a client has decided, we move with absolute precision — legal coordination, financing introductions, NOC processes, handover management, and post-purchase care. We eliminate every friction point so that the experience of buying through Toms is as refined as the property itself.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- STORY TIMELINE -->
+<section id="story">
+  <div class="sec-label reveal"><div class="sec-label-line"></div><span>Our Journey</span></div>
+  <h2 class="sec-title reveal d1">Fourteen Years of<br>Shaping <em>Dubai's</em> Skyline</h2>
+
+  <div class="timeline">
+
+    <div class="tl-item reveal">
+      <div class="tl-content" style="text-align:right; padding-right:48px">
+        <div class="tl-title">Founded in the DIFC</div>
+        <p class="tl-body">Tom Al-Rashidi opens the first Toms Properties office in Gate Village, DIFC with a team of three. The founding conviction: Dubai deserves a real estate firm that operates at the same level of excellence as the city itself.</p>
+      </div>
+      <div class="tl-center">
+        <div class="tl-dot"></div>
+        <div class="tl-year">2010</div>
+      </div>
+      <div class="tl-content" style="padding-left:48px">
+        <img class="tl-img" src="https://images.unsplash.com/photo-1560448204-603b3fc33ddc?w=600&q=80&fit=crop&auto=format" alt="DIFC Dubai" />
+      </div>
+    </div>
+
+    <div class="tl-item reveal">
+      <div class="tl-content" style="text-align:right; padding-right:48px">
+        <img class="tl-img" src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=600&q=80&fit=crop&crop=top&auto=format" alt="Downtown Dubai" />
+      </div>
+      <div class="tl-center">
+        <div class="tl-dot"></div>
+        <div class="tl-year">2013</div>
+      </div>
+      <div class="tl-content" style="padding-left:48px">
+        <div class="tl-title">First 100 Properties Milestone</div>
+        <p class="tl-body">We close our 100th transaction — a landmark penthouse in Downtown Dubai — and open our second showroom on Sheikh Zayed Road. Our reputation for discretion and market intelligence begins to attract international clients from London, Moscow, and Mumbai.</p>
+      </div>
+    </div>
+
+    <div class="tl-item reveal">
+      <div class="tl-content" style="text-align:right; padding-right:48px">
+        <div class="tl-title">Palm Jumeirah Specialisation</div>
+        <p class="tl-body">We become the leading agency for ultra-premium Palm Jumeirah villas, having closed more transactions on the frond than any other single brokerage. The One Palm project establishes our credentials at the very pinnacle of Dubai's residential market.</p>
+      </div>
+      <div class="tl-center">
+        <div class="tl-dot"></div>
+        <div class="tl-year">2017</div>
+      </div>
+      <div class="tl-content" style="padding-left:48px">
+        <img class="tl-img" src="https://images.unsplash.com/photo-1613977257363-707ba9348227?w=600&q=80&fit=crop&auto=format" alt="Palm Jumeirah Villa" />
+      </div>
+    </div>
+
+    <div class="tl-item reveal">
+      <div class="tl-content" style="text-align:right; padding-right:48px">
+        <img class="tl-img" src="https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=600&q=80&fit=crop&auto=format" alt="Emirates Hills" />
+      </div>
+      <div class="tl-center">
+        <div class="tl-dot"></div>
+        <div class="tl-year">2021</div>
+      </div>
+      <div class="tl-content" style="padding-left:48px">
+        <div class="tl-title">Post-Pandemic Renaissance</div>
+        <p class="tl-body">As Dubai emerges as the world's most sought-after destination for ultra-high-net-worth relocation, Toms Properties closes a record AED 4.2 billion in transactions in a single calendar year — our highest figure to date — driven by unprecedented international demand.</p>
+      </div>
+    </div>
+
+    <div class="tl-item reveal">
+      <div class="tl-content" style="text-align:right; padding-right:48px">
+        <div class="tl-title">Named #1 Luxury Agency, Dubai</div>
+        <p class="tl-body">For the third consecutive year, Toms Properties is recognised as Dubai's top luxury real estate agency by the Arabian Property Awards. Our team grows to 38 specialists across six disciplines — from investment advisory to Golden Visa consultancy.</p>
+      </div>
+      <div class="tl-center">
+        <div class="tl-dot"></div>
+        <div class="tl-year">2024</div>
+      </div>
+      <div class="tl-content" style="padding-left:48px">
+        <img class="tl-img" src="https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=600&q=80&fit=crop&auto=format" alt="Dubai Skyline Achievement" />
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- DARK QUOTE -->
+<div class="quote-strip">
+  <div class="quote-strip-q">"</div>
+  <p class="quote-text reveal">"Dubai isn't just a city. It's the world's most magnificent <em>canvas for ambition.</em> We are honoured to help our clients paint on it."</p>
+  <p class="quote-attr reveal d2">— Tom Al-Rashidi · Founder & CEO, Toms Properties</p>
+</div>
+
+<!-- TEAM -->
+<section id="team">
+  <div class="sec-label reveal"><div class="sec-label-line"></div><span>Our People</span></div>
+  <h2 class="sec-title reveal d1">The Team<br>Behind the <em>Vision</em></h2>
+
+  <div class="team-grid">
+
+    <div class="team-card reveal">
+      <div class="team-img-wrap">
+        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80&fit=crop&auto=format" alt="Tom Al-Rashidi" />
+        <div class="team-img-grad"></div>
+      </div>
+      <div class="team-body">
+        <div class="team-name">Tom Al-Rashidi</div>
+        <div class="team-role">Founder & CEO</div>
+        <p class="team-bio">A Dubai native with a Master's in Real Estate from LSE, Tom has personally overseen over AED 12B in luxury transactions across 14 years. He remains hands-on with every flagship deal.</p>
+      </div>
+    </div>
+
+    <div class="team-card reveal d1">
+      <div class="team-img-wrap">
+        <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=600&q=80&fit=crop&auto=format" alt="Priya Mehta" />
+        <div class="team-img-grad"></div>
+      </div>
+      <div class="team-body">
+        <div class="team-name">Priya Mehta</div>
+        <div class="team-role">Head of Investments</div>
+        <p class="team-bio">Formerly of Goldman Sachs Real Estate, Priya leads all investment advisory mandates. Her proprietary yield analysis model has guided over 200 portfolio acquisitions since joining in 2018.</p>
+      </div>
+    </div>
+
+    <div class="team-card reveal d2">
+      <div class="team-img-wrap">
+        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600&q=80&fit=crop&auto=format" alt="James Hartwell" />
+        <div class="team-img-grad"></div>
+      </div>
+      <div class="team-body">
+        <div class="team-name">James Hartwell</div>
+        <div class="team-role">Sales Director</div>
+        <p class="team-bio">James brings 18 years of prime London and Dubai experience, with deep relationships across the UHNW community in the UK, Europe, and the GCC. He oversees all luxury sales above AED 20M.</p>
+      </div>
+    </div>
+
+    <div class="team-card reveal d3">
+      <div class="team-img-wrap">
+        <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=600&q=80&fit=crop&auto=format" alt="Sarah Chen" />
+        <div class="team-img-grad"></div>
+      </div>
+      <div class="team-body">
+        <div class="team-name">Sarah Chen</div>
+        <div class="team-role">Relocation Director</div>
+        <p class="team-bio">Sarah leads our white-glove relocation service, having successfully relocated over 120 families from Hong Kong, Singapore, and Europe to Dubai. She holds RERA certification and speaks four languages.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- AWARDS -->
+<section id="awards">
+  <div class="sec-label reveal"><div class="sec-label-line"></div><span>Recognition</span></div>
+  <h2 class="sec-title reveal d1">Honoured by the<br><em>Industry</em> We Lead</h2>
+
+  <div class="awards-grid" style="margin-top:64px">
+
+    <div class="award-item reveal">
+      <div class="award-year">2024</div>
+      <div class="award-name">Best Luxury Real Estate Agency — Dubai</div>
+      <div class="award-org">Arabian Property Awards</div>
+      <div class="award-icon"></div>
+    </div>
+
+    <div class="award-item reveal d1">
+      <div class="award-year">2024</div>
+      <div class="award-name">Top 1% Brokerage by Transaction Volume</div>
+      <div class="award-org">Dubai Land Department — RERA</div>
+      <div class="award-icon"></div>
+    </div>
+
+    <div class="award-item reveal d2">
+      <div class="award-year">2023</div>
+      <div class="award-name">Outstanding Client Experience Award</div>
+      <div class="award-org">Gulf Real Estate Awards</div>
+      <div class="award-icon"></div>
+    </div>
+
+    <div class="award-item reveal">
+      <div class="award-year">2023</div>
+      <div class="award-name">Best Investment Advisory Team — MENA</div>
+      <div class="award-org">International Property Awards</div>
+      <div class="award-icon"></div>
+    </div>
+
+    <div class="award-item reveal d1">
+      <div class="award-year">2022</div>
+      <div class="award-name">Top Performing Agency of the Year</div>
+      <div class="award-org">PropertyFinder MENA</div>
+      <div class="award-icon"></div>
+    </div>
+
+    <div class="award-item reveal d2">
+      <div class="award-year">2021</div>
+      <div class="award-name">Record Transaction of the Year — AED 130M</div>
+      <div class="award-org">Dubai Business Register</div>
+      <div class="award-icon"></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-strip">
+  <div>
+    <div class="sec-label reveal"><div class="sec-label-line"></div><span>Begin Your Story</span></div>
+    <h2 class="cta-h reveal d1">Ready to Experience<br>the <em>Difference?</em></h2>
+    <p class="cta-p reveal d2">Speak with one of our senior advisors — no obligation, no pressure. Just a conversation about your vision and how we can help you realise it.</p>
+  </div>
+  <div class="cta-btns reveal d2">
+    <a href="consultation.html" class="btn-dark">
+      Book a Consultation
+      <svg width="14" height="14" fill="none" viewBox="0 0 14 14"><path d="M2 7h10M7.5 3l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+    <a href="properties.html" class="btn-outline-gold">
+      Explore Properties
+      <svg width="14" height="14" fill="none" viewBox="0 0 14 14"><path d="M2 7h10M7.5 3l4 4-4 4" stroke="#B5893A" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft-top">
+    <div>
+      <span class="ft-logo">TOMS <em>Properties</em></span>
+      <p class="ft-tagline">Dubai's premier luxury real estate house, dedicated to exceptional living since 2010.</p>
+      <div class="ft-socials">
+        <a href="#" class="soc"><svg width="15" height="15" fill="none" viewBox="0 0 15 15"><rect x="2" y="2" width="11" height="11" rx="3" stroke="currentColor" stroke-width="1.2"/><circle cx="7.5" cy="7.5" r="2.8" stroke="currentColor" stroke-width="1.2"/><circle cx="11.2" cy="3.8" r=".7" fill="currentColor"/></svg></a>
+        <a href="#" class="soc"><svg width="15" height="15" fill="none" viewBox="0 0 15 15"><rect x="2" y="2" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M5 7v4M5 5v.5M7.5 11V9c0-.83.42-1.5 1.5-1.5s1.5.67 1.5 1.5V11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></a>
+        <a href="#" class="soc"><svg width="15" height="15" fill="none" viewBox="0 0 15 15"><path d="M7.5 2C4.46 2 2 4.46 2 7.5c0 1.12.33 2.16.89 3.04L2 13l2.46-.89A5.48 5.48 0 007.5 13c3.04 0 5.5-2.46 5.5-5.5S10.54 2 7.5 2z" stroke="currentColor" stroke-width="1.2"/></svg></a>
+        <a href="#" class="soc"><svg width="15" height="15" fill="none" viewBox="0 0 15 15"><path d="M3 3l9 9M12 3L3 12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></a>
+      </div>
+    </div>
+    <div>
+      <div class="ft-col-h">Navigate</div>
+      <ul class="ft-links">
+        <li><a href="philosophy.html">Our Philosophy</a></li>
+        <li><a href="properties.html">Properties</a></li>
+        <li><a href="neighborhoods.html">Neighborhoods</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="ft-col-h">Locations</div>
+      <ul class="ft-links">
+        <li><a href="#">Palm Jumeirah</a></li><li><a href="#">Downtown Dubai</a></li>
+        <li><a href="#">Dubai Marina</a></li><li><a href="#">Emirates Hills</a></li>
+        <li><a href="#">DIFC</a></li><li><a href="#">Bluewaters Island</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="ft-col-h">Services</div>
+      <ul class="ft-links">
+        <li><a href="#">Luxury Sales</a></li><li><a href="#">Investment Advisory</a></li>
+        <li><a href="#">Property Management</a></li><li><a href="#">Relocation Concierge</a></li>
+        <li><a href="#">Off-Plan Projects</a></li><li><a href="#">Golden Visa Advisory</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="ft-bot">
+    <div class="ft-copy">© 2026 Toms Properties LLC. RERA Registered. All rights reserved.</div>
+    <div class="ft-legal"><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Cookies</a></div>
+  </div>
+</footer>
+
+<script>
+// LOADER
+(function(){
+  const prog=document.getElementById('ldProg'), pct=document.getElementById('ldPct'), ldr=document.getElementById('loader');
+  let v=0;
+  const t=setInterval(()=>{
+    v+=Math.random()*9+2; if(v>=100){ v=100; clearInterval(t);
+      setTimeout(()=>{
+        ldr.classList.add('out');
+        document.getElementById('heroBg').classList.add('loaded');
+        startCounters();
+      },350);
+    }
+    prog.style.right=(100-v)+'%'; pct.textContent=Math.floor(v)+'%';
+  },55);
+})();
+
+// CURSOR
+(function(){
+  const dot=document.getElementById('cur-dot'), ring=document.getElementById('cur-ring');
+  let rx=0,ry=0,dx=0,dy=0;
+  document.addEventListener('mousemove',e=>{ dx=e.clientX; dy=e.clientY; dot.style.left=dx+'px'; dot.style.top=dy+'px'; });
+  (function loop(){ rx+=(dx-rx)*.13; ry+=(dy-ry)*.13; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(loop); })();
+  document.querySelectorAll('a,button').forEach(el=>{
+    el.addEventListener('mouseenter',()=>document.body.classList.add('cur-lg'));
+    el.addEventListener('mouseleave',()=>document.body.classList.remove('cur-lg'));
+  });
+})();
+
+// NAV SCROLL
+window.addEventListener('scroll',()=>{ document.getElementById('nav').classList.toggle('scrolled',window.scrollY>60); },{passive:true});
+
+// REVEAL
+(function(){
+  const io=new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); }}); },{threshold:.1});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+})();
+
+// COUNTERS
+function startCounters(){
+  document.querySelectorAll('[data-count]').forEach(el=>{
+    const target=+el.dataset.count, suffix=el.dataset.suffix||'+';
+    let cur=0; const step=target/55;
+    const iv=setInterval(()=>{ cur+=step; if(cur>=target){ cur=target; clearInterval(iv); } el.textContent=Math.floor(cur)+suffix; },22);
+  });
+}
+</script>
+</body>
+</html>

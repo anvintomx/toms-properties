@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Property Detail — Toms Properties Dubai</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=DM+Sans:opsz,wght@9..40,200;9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --gold:#B5893A; --gold-light:#D4AA5A; --gold-pale:#F2E9D8; --gold-dark:#8A6620;
+    --cream:#FAFAF5; --ivory:#F4F0E6; --white:#FFFFFF;
+    --ink:#1C1810; --charcoal:#2E2A22; --muted:#8A8070;
+    --border:rgba(181,137,58,0.18); --border-light:rgba(181,137,58,0.09);
+  }
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;overflow-x:hidden;}
+  body{background:var(--cream);color:var(--ink);font-family:'DM Sans',sans-serif;font-weight:300;overflow-x:hidden;cursor:none;}
+
+  #cur-dot{position:fixed;width:7px;height:7px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:opacity .2s;}
+  #cur-ring{position:fixed;width:36px;height:36px;border:1.5px solid rgba(181,137,58,.55);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .35s cubic-bezier(.25,.46,.45,.94),height .35s cubic-bezier(.25,.46,.45,.94),border-color .3s,background .3s;}
+  body.cur-lg #cur-ring{width:56px;height:56px;border-color:rgba(181,137,58,.7);background:rgba(181,137,58,.06);}
+
+  #loader{position:fixed;inset:0;background:var(--white);z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;transition:opacity .7s,visibility .7s;}
+  #loader.out{opacity:0;visibility:hidden;}
+  .ld-logo{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);}
+  .ld-logo em{color:var(--gold);font-style:normal;}
+  .ld-bar{width:180px;height:1px;background:rgba(181,137,58,.2);position:relative;overflow:hidden;}
+  .ld-prog{position:absolute;inset:0 100% 0 0;background:var(--gold);transition:right .08s linear;}
+  .ld-pct{font-size:11px;letter-spacing:.2em;color:var(--muted);}
+
+  #nav{position:fixed;top:0;left:0;right:0;z-index:900;padding:30px 56px;display:flex;align-items:center;justify-content:space-between;transition:background .4s,padding .35s,box-shadow .4s;}
+  #nav.scrolled{background:rgba(250,250,245,.96);backdrop-filter:blur(18px);padding:16px 56px;box-shadow:0 1px 0 var(--border-light),0 4px 24px rgba(28,24,16,.05);}
+  .nav-logo{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500;letter-spacing:.1em;color:var(--ink);text-transform:uppercase;text-decoration:none;}
+  .nav-logo em{color:var(--gold);font-style:normal;}
+  .nav-links{display:flex;gap:36px;list-style:none;}
+  .nav-links a{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .25s;position:relative;}
+  .nav-links a::after{content:'';position:absolute;bottom:-3px;left:0;width:0;height:1px;background:var(--gold);transition:width .3s cubic-bezier(.25,.46,.45,.94);}
+  .nav-links a:hover{color:var(--gold);}
+  .nav-links a:hover::after{width:100%;}
+  .nav-cta{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--white);background:var(--ink);padding:11px 24px;text-decoration:none;transition:background .3s;}
+  .nav-cta:hover{background:var(--gold);}
+
+  /* PROPERTY HERO */
+  .prop-hero{height:88vh;min-height:600px;position:relative;overflow:hidden;}
+  .hero-img-full{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform 9s ease-out;}
+  .hero-img-full.loaded{transform:scale(1);}
+  .hero-grad-full{position:absolute;inset:0;background:linear-gradient(to bottom, rgba(28,24,16,.1) 0%, rgba(28,24,16,.0) 40%, rgba(28,24,16,.7) 100%);}
+  .hero-overlay-text{position:absolute;bottom:0;left:0;right:0;padding:0 56px 64px;z-index:2;}
+  .breadcrumb{display:flex;align-items:center;gap:10px;margin-bottom:20px;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;}
+  .breadcrumb a{color:rgba(255,255,255,.55);text-decoration:none;transition:color .2s;}
+  .breadcrumb a:hover{color:var(--gold);}
+  .breadcrumb span{color:rgba(255,255,255,.3);}
+  .breadcrumb .current{color:rgba(255,255,255,.8);}
+  .hero-prop-title{font-family:'Cormorant Garamond',serif;font-size:clamp(44px,6vw,80px);font-weight:300;color:var(--white);letter-spacing:-.03em;line-height:.92;margin-bottom:16px;}
+  .hero-prop-meta{display:flex;align-items:center;gap:28px;flex-wrap:wrap;}
+  .hero-loc{display:flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);}
+  .hero-type-tag{background:rgba(255,255,255,.15);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.2);font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;padding:5px 14px;color:var(--white);}
+  .hero-badge{background:var(--gold);font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;padding:5px 14px;color:var(--white);}
+
+  /* CONTENT LAYOUT */
+  .prop-content{padding:72px 56px 100px;display:grid;grid-template-columns:1fr 380px;gap:60px;align-items:start;background:var(--cream);}
+
+  /* LEFT COLUMN */
+  .prop-main{}
+  .price-bar{display:flex;align-items:center;justify-content:space-between;padding:24px 0;border-bottom:1px solid var(--border-light);margin-bottom:36px;}
+  .price-main{font-family:'Cormorant Garamond',serif;font-size:44px;color:var(--gold);line-height:1;}
+  .price-sub{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:4px;}
+  .price-actions{display:flex;gap:10px;}
+  .btn-dark{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:var(--white);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;padding:13px 24px;text-decoration:none;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:background .3s,transform .15s;}
+  .btn-dark:hover{background:var(--gold);transform:translateY(-1px);}
+  .btn-outline-dark{display:inline-flex;align-items:center;gap:10px;background:transparent;color:var(--ink);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;padding:13px 24px;text-decoration:none;cursor:pointer;border:1px solid var(--border);font-family:'DM Sans',sans-serif;transition:border-color .3s,color .3s;}
+  .btn-outline-dark:hover{border-color:var(--gold);color:var(--gold);}
+
+  /* QUICK SPECS */
+  .quick-specs{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--border-light);margin-bottom:44px;background:var(--white);}
+  .qs-item{padding:20px 16px;text-align:center;border-right:1px solid var(--border-light);}
+  .qs-item:last-child{border-right:none;}
+  .qs-val{font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--ink);display:block;line-height:1;}
+  .qs-key{font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:4px;display:block;}
+
+  /* GALLERY */
+  .gallery-section{margin-bottom:44px;}
+  .gal-head{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:300;color:var(--ink);margin-bottom:20px;}
+  .gallery-grid{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:4px;height:420px;}
+  .gal-cell{overflow:hidden;cursor:pointer;position:relative;}
+  .gal-cell:first-child{grid-row:span 2;}
+  .gal-cell img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.25,.46,.45,.94),filter .4s;}
+  .gal-cell:hover img{transform:scale(1.05);filter:brightness(.85);}
+  .gal-more{position:absolute;inset:0;background:rgba(28,24,16,.55);display:flex;align-items:center;justify-content:center;color:var(--white);font-family:'Cormorant Garamond',serif;font-size:24px;cursor:pointer;}
+
+  /* DESCRIPTION */
+  .desc-section{margin-bottom:44px;}
+  .sec-head{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:300;color:var(--ink);margin-bottom:16px;letter-spacing:-.02em;}
+  .sec-head em{color:var(--gold);font-style:italic;}
+  .gold-hr{width:40px;height:1px;background:linear-gradient(90deg,var(--gold),transparent);margin-bottom:20px;}
+  .desc-text{font-size:14.5px;line-height:1.95;color:var(--muted);}
+
+  /* AMENITIES */
+  .amenities-section{margin-bottom:44px;}
+  .amenities-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px;}
+  .amenity-item{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--white);border:1px solid var(--border-light);font-size:12.5px;color:var(--ink);}
+  .amenity-dot{width:5px;height:5px;background:var(--gold);border-radius:50%;flex-shrink:0;}
+
+  /* DETAILS TABLE */
+  .details-section{margin-bottom:44px;}
+  .details-table{width:100%;border-collapse:collapse;}
+  .details-table tr{border-bottom:1px solid var(--border-light);}
+  .details-table td{padding:14px 0;font-size:13px;}
+  .details-table td:first-child{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);width:50%;}
+  .details-table td:last-child{color:var(--ink);font-weight:400;}
+
+  /* RIGHT SIDEBAR */
+  .prop-sidebar{position:sticky;top:100px;}
+  .sidebar-card{background:var(--white);border:1px solid var(--border-light);padding:32px;margin-bottom:20px;box-shadow:0 4px 24px rgba(28,24,16,.05);}
+  .sidebar-price{font-family:'Cormorant Garamond',serif;font-size:36px;color:var(--gold);line-height:1;}
+  .sidebar-price-label{font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:4px;display:block;margin-bottom:24px;}
+  .inquiry-form{display:flex;flex-direction:column;gap:12px;}
+  .fg{display:flex;flex-direction:column;gap:5px;}
+  .flabel{font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);}
+  .finput,.ftxt{background:var(--cream);border:1px solid var(--border-light);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:12.5px;padding:11px 13px;outline:none;appearance:none;transition:border-color .25s,box-shadow .25s;width:100%;}
+  .finput::placeholder,.ftxt::placeholder{color:rgba(138,128,112,.45);}
+  .finput:focus,.ftxt:focus{border-color:rgba(181,137,58,.45);box-shadow:0 0 0 3px rgba(181,137,58,.07);}
+  .ftxt{resize:none;height:80px;line-height:1.6;}
+  .fsub{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--ink);color:var(--white);font-family:'DM Sans',sans-serif;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;padding:14px;border:none;cursor:pointer;transition:background .3s;width:100%;}
+  .fsub:hover{background:var(--gold);}
+  .agent-card{background:var(--ivory);border:1px solid var(--border-light);padding:24px;}
+  .agent-row{display:flex;align-items:center;gap:14px;margin-bottom:16px;}
+  .agent-avatar{width:52px;height:52px;border-radius:50%;overflow:hidden;border:2px solid var(--gold);}
+  .agent-avatar img{width:100%;height:100%;object-fit:cover;}
+  .agent-name{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--ink);}
+  .agent-title{font-size:8.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-top:2px;}
+  .agent-btns{display:flex;gap:8px;}
+  .agent-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px;border:1px solid var(--border);font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);text-decoration:none;background:var(--white);cursor:pointer;font-family:'DM Sans',sans-serif;transition:border-color .25s,color .25s;}
+  .agent-btn:hover{border-color:var(--gold);color:var(--gold);}
+
+  /* SIMILAR PROPERTIES */
+  .similar-section{padding:80px 56px;background:var(--white);border-top:1px solid var(--border-light);}
+  .similar-section h2{font-family:'Cormorant Garamond',serif;font-size:clamp(32px,4vw,52px);font-weight:300;letter-spacing:-.03em;color:var(--ink);margin-bottom:48px;}
+  .similar-section h2 em{font-style:italic;color:var(--gold);}
+  .similar-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+  a.sim-card-link{display:block;text-decoration:none;color:inherit;}
+  .sim-card{background:var(--cream);overflow:hidden;transition:transform .4s cubic-bezier(.25,.46,.45,.94),box-shadow .4s;}
+  .sim-card:hover{transform:translateY(-6px);box-shadow:0 12px 48px rgba(28,24,16,.1);}
+  .sim-img{height:200px;overflow:hidden;position:relative;}
+  .sim-img img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.25,.46,.45,.94);}
+  .sim-card:hover .sim-img img{transform:scale(1.05);}
+  .sim-img-grad{position:absolute;inset:0;background:linear-gradient(to top,rgba(28,24,16,.4) 0%,transparent 50%);}
+  .sim-body{padding:20px;}
+  .sim-name{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--ink);margin-bottom:4px;}
+  .sim-loc{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;}
+  .sim-price{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--ink);}
+
+  /* FOOTER */
+  footer{background:var(--ink);color:rgba(250,250,245,.55);padding:80px 56px 36px;}
+  .ft-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:56px;padding-bottom:56px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:36px;}
+  .ft-logo{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:400;letter-spacing:.08em;color:var(--white);text-transform:uppercase;margin-bottom:14px;display:block;}
+  .ft-logo em{color:var(--gold);font-style:normal;}
+  .ft-tagline{font-size:12.5px;line-height:1.9;color:rgba(250,250,245,.35);max-width:230px;margin-bottom:28px;}
+  .ft-socials{display:flex;gap:10px;}
+  .soc{width:34px;height:34px;border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;color:rgba(250,250,245,.35);text-decoration:none;transition:border-color .25s,color .25s;}
+  .soc:hover{border-color:var(--gold);color:var(--gold);}
+  .ft-col-h{font-size:9.5px;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:22px;}
+  .ft-links{list-style:none;display:flex;flex-direction:column;gap:12px;}
+  .ft-links a{font-size:12.5px;color:rgba(250,250,245,.35);text-decoration:none;transition:color .25s;}
+  .ft-links a:hover{color:var(--gold);}
+  .ft-bot{display:flex;justify-content:space-between;align-items:center;}
+  .ft-copy{font-size:10.5px;color:rgba(250,250,245,.2);}
+  .ft-legal{display:flex;gap:22px;}
+  .ft-legal a{font-size:10.5px;color:rgba(250,250,245,.2);text-decoration:none;transition:color .25s;}
+  .ft-legal a:hover{color:var(--gold);}
+
+  @keyframes fadeUp{to{opacity:1;transform:translateY(0);}}
+  @media(max-width:1100px){
+    #nav{padding:20px 24px;} #nav.scrolled{padding:14px 24px;} .nav-links{display:none;}
+    .prop-content{grid-template-columns:1fr;padding:48px 24px 80px;}
+    .prop-sidebar{position:static;}
+    .similar-section{padding:60px 24px;}
+    .similar-grid{grid-template-columns:1fr 1fr;}
+    .ft-top{grid-template-columns:1fr 1fr;gap:36px;}
+    .hero-overlay-text{padding:0 24px 48px;}
+  }
+  @media(max-width:640px){
+    .quick-specs{grid-template-columns:1fr 1fr;}
+    .gallery-grid{grid-template-columns:1fr;grid-template-rows:auto;height:auto;}
+    .gal-cell:first-child{grid-row:span 1;}
+    .gal-cell{height:220px;}
+    .amenities-grid{grid-template-columns:1fr;}
+    .similar-grid{grid-template-columns:1fr;}
+    .ft-top{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="ld-logo">TOMS <em>Properties</em></div>
+  <div class="ld-bar"><div class="ld-prog" id="ldProg"></div></div>
+  <div class="ld-pct" id="ldPct">0%</div>
+</div>
+<div id="cur-dot"></div>
+<div id="cur-ring"></div>
+
+<nav id="nav">
+  <a href="index.html" class="nav-logo">TOMS <em>Properties</em></a>
+  <ul class="nav-links">
+    <li><a href="philosophy.html">Philosophy</a></li>
+    <li><a href="properties.html">Properties</a></li>
+    <li><a href="neighborhoods.html">Locations</a></li>
+    <li><a href="services.html">Services</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <a href="consultation.html" class="nav-cta">Book Consultation</a>
+</nav>
+
+<!-- PROPERTY HERO -->
+<div class="prop-hero" id="propHero">
+  <div class="hero-img-full" id="heroBg" style="transform:scale(1.05)"></div>
+  <div class="hero-grad-full"></div>
+  <div class="hero-overlay-text">
+    <nav class="breadcrumb">
+      <a href="index.html">Home</a>
+      <span>›</span>
+      <a href="properties.html">Properties</a>
+      <span>›</span>
+      <span class="current" id="breadTitle">Loading…</span>
+    </nav>
+    <h1 class="hero-prop-title" id="heroTitle" style="opacity:0;animation:fadeUp .8s .2s forwards cubic-bezier(.16,1,.3,1)">—</h1>
+    <div class="hero-prop-meta" id="heroMeta" style="opacity:0;animation:fadeUp .7s .4s forwards cubic-bezier(.16,1,.3,1)">
+      <div class="hero-loc" id="heroLoc">
+        <svg width="9" height="11" viewBox="0 0 9 11" fill="none"><path d="M4.5 0C2.02 0 0 2.02 0 4.5c0 3.38 4.5 6.5 4.5 6.5S9 7.88 9 4.5C9 2.02 6.98 0 4.5 0zm0 6a1.5 1.5 0 110-3 1.5 1.5 0 010 3z" fill="#B5893A"/></svg>
+        <span id="heroLocText">—</span>
+      </div>
+      <div class="hero-type-tag" id="heroType">—</div>
+      <div class="hero-badge" id="heroBadge" style="display:none">—</div>
+    </div>
+  </div>
+</div>
+
+<!-- PROPERTY CONTENT -->
+<div class="prop-content">
+  <!-- LEFT: main content -->
+  <div class="prop-main">
+
+    <div class="price-bar">
+      <div>
+        <div class="price-main" id="priceMain">—</div>
+        <div class="price-sub">Asking Price · Dubai, UAE</div>
+      </div>
+      <div class="price-actions">
+        <button class="btn-dark" onclick="document.querySelector('.fsub').scrollIntoView({behavior:'smooth'})">
+          Enquire Now
+          <svg width="12" height="12" fill="none" viewBox="0 0 12 12"><path d="M2 6h8M6.5 2.5l3.5 3.5-3.5 3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="btn-outline-dark">
+          <svg width="14" height="14" fill="none" viewBox="0 0 14 14"><path d="M7 1.5L8.5 5h3.5l-2.8 2.1 1 3.4L7 8.4l-3.2 2.1 1-3.4L2 5h3.5z" stroke="currentColor" stroke-width="1.2"/></svg>
+          Save
+        </button>
+      </div>
+    </div>
+
+    <div class="quick-specs" id="quickSpecs">
+      <div class="qs-item"><span class="qs-val" id="qsBeds">—</span><span class="qs-key">Bedrooms</span></div>
+      <div class="qs-item"><span class="qs-val" id="qsBaths">—</span><span class="qs-key">Bathrooms</span></div>
+      <div class="qs-item"><span class="qs-val" id="qsSqft">—</span><span class="qs-key">Sq. Ft.</span></div>
+      <div class="qs-item"><span class="qs-val" id="qsFloor">—</span><span class="qs-key">Floor / Level</span></div>
+    </div>
+
+    <!-- GALLERY -->
+    <div class="gallery-section">
+      <h2 class="gal-head">Photo <em style="color:var(--gold);font-style:italic">Gallery</em></h2>
+      <div class="gallery-grid" id="galleryGrid">
+        <!-- populated by JS -->
+      </div>
+    </div>
+
+    <!-- DESCRIPTION -->
+    <div class="desc-section">
+      <h2 class="sec-head">About This <em>Residence</em></h2>
+      <div class="gold-hr"></div>
+      <p class="desc-text" id="descText">—</p>
+    </div>
+
+    <!-- AMENITIES -->
+    <div class="amenities-section">
+      <h2 class="sec-head">Amenities &amp; <em>Features</em></h2>
+      <div class="gold-hr"></div>
+      <div class="amenities-grid" id="amenitiesGrid">
+        <!-- populated by JS -->
+      </div>
+    </div>
+
+    <!-- DETAILS TABLE -->
+    <div class="details-section">
+      <h2 class="sec-head">Property <em>Details</em></h2>
+      <div class="gold-hr"></div>
+      <table class="details-table" id="detailsTable">
+        <!-- populated by JS -->
+      </table>
+    </div>
+
+  </div>
+
+  <!-- RIGHT: sidebar -->
+  <div class="prop-sidebar">
+    <div class="sidebar-card">
+      <div class="sidebar-price" id="sidePrice">—</div>
+      <span class="sidebar-price-label">Asking Price</span>
+      <form class="inquiry-form" onsubmit="return false">
+        <div class="fg"><label class="flabel">Your Name</label><input class="finput" placeholder="Alexander Crawford" /></div>
+        <div class="fg"><label class="flabel">Email</label><input type="email" class="finput" placeholder="your@email.com" /></div>
+        <div class="fg"><label class="flabel">Phone</label><input class="finput" placeholder="+971 50 XXX XXXX" /></div>
+        <div class="fg"><label class="flabel">Message</label><textarea class="ftxt" placeholder="I'd like to arrange a private viewing…"></textarea></div>
+        <button class="fsub" id="sideSubmit">
+          Request Viewing
+          <svg width="12" height="12" fill="none" viewBox="0 0 12 12"><path d="M2 6h8M6.5 2.5l3.5 3.5-3.5 3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </form>
+    </div>
+
+    <div class="agent-card">
+      <div class="agent-row">
+        <div class="agent-avatar">
+          <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&q=80&fit=crop&auto=format" alt="Agent" />
+        </div>
+        <div>
+          <div class="agent-name">Tom Al-Rashidi</div>
+          <div class="agent-title">Senior Luxury Advisor</div>
+        </div>
+      </div>
+      <div class="agent-btns">
+        <a href="tel:+97140000000" class="agent-btn">
+          <svg width="12" height="12" fill="none" viewBox="0 0 12 12"><path d="M10.5 8.1c-.67 0-1.32-.1-1.92-.3a.67.67 0 00-.67.16l-.86.86a7.3 7.3 0 01-3.38-3.38l.86-.86a.67.67 0 00.16-.67 5.6 5.6 0 01-.3-1.92.67.67 0 00-.67-.67H2.2a.67.67 0 00-.67.68C1.82 6.76 5.24 10.18 10.5 10.5a.67.67 0 00.68-.67V8.77a.67.67 0 00-.67-.67z" stroke="currentColor" stroke-width="1.1"/></svg>
+          Call
+        </a>
+        <a href="https://wa.me/97140000000" class="agent-btn">
+          <svg width="12" height="12" fill="none" viewBox="0 0 12 12"><path d="M6 1C3.24 1 1 3.24 1 6c0 .86.23 1.66.63 2.35L1 11l2.65-.63A5 5 0 0011 6c0-2.76-2.24-5-5-5z" stroke="currentColor" stroke-width="1.1"/></svg>
+          WhatsApp
+        </a>
+        <a href="mailto:tom@tomsproperties.ae" class="agent-btn">
+          <svg width="12" height="12" fill="none" viewBox="0 0 12 12"><rect x="1" y="3" width="10" height="7" rx="1" stroke="currentColor" stroke-width="1.1"/><path d="M1 4l5 3.5L11 4" stroke="currentColor" stroke-width="1.1"/></svg>
+          Email
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SIMILAR PROPERTIES -->
+<div class="similar-section">
+  <h2>You May Also <em>Like</em></h2>
+  <div class="similar-grid" id="similarGrid">
+    <!-- populated by JS -->
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft-top">
+    <div>
+      <span class="ft-logo">TOMS <em>Properties</em></span>
+      <p class="ft-tagline">Dubai's premier luxury real estate house, dedicated to exceptional living since 2010.</p>
+      <div class="ft-socials">
+        <a href="#" class="soc"><svg width="15" height="15" fill="none" viewBox="0 0 15 15"><rect x="2" y="2" width="11" height="11" rx="3" stroke="currentColor" stroke-width="1.2"/><circle cx="7.5" cy="7.5" r="2.8" stroke="currentColor" stroke-width="1.2"/><circle cx="11.2" cy="3.8" r=".7" fill="currentColor"/></svg></a>
+        <a href="#" class="soc"><svg width="15" height="15" fill="none" viewBox="0 0 15 15"><rect x="2" y="2" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M5 7v4M5 5v.5M7.5 11V9c0-.83.42-1.5 1.5-1.5s1.5.67 1.5 1.5V11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></a>
+        <a href="#" class="soc"><svg width="15" height="15" fill="none" viewBox="0 0 15 15"><path d="M7.5 2C4.46 2 2 4.46 2 7.5c0 1.12.33 2.16.89 3.04L2 13l2.46-.89A5.48 5.48 0 007.5 13c3.04 0 5.5-2.46 5.5-5.5S10.54 2 7.5 2z" stroke="currentColor" stroke-width="1.2"/></svg></a>
+      </div>
+    </div>
+    <div>
+      <div class="ft-col-h">Navigate</div>
+      <ul class="ft-links">
+        <li><a href="philosophy.html">Our Philosophy</a></li>
+        <li><a href="properties.html">Properties</a></li>
+        <li><a href="neighborhoods.html">Neighborhoods</a></li>
+        <li><a href="index.html#services">Services</a></li>
+        <li><a href="index.html#contact">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="ft-col-h">Locations</div>
+      <ul class="ft-links">
+        <li><a href="#">Palm Jumeirah</a></li>
+        <li><a href="#">Downtown Dubai</a></li>
+        <li><a href="#">Dubai Marina</a></li>
+        <li><a href="#">Emirates Hills</a></li>
+        <li><a href="#">DIFC</a></li>
+        <li><a href="#">Business Bay</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="ft-col-h">Services</div>
+      <ul class="ft-links">
+        <li><a href="#">Luxury Sales</a></li>
+        <li><a href="#">Investment Advisory</a></li>
+        <li><a href="#">Property Management</a></li>
+        <li><a href="#">Relocation Concierge</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="ft-bot">
+    <div class="ft-copy">© 2026 Toms Properties LLC. RERA Registered. All rights reserved.</div>
+    <div class="ft-legal"><a href="#">Privacy Policy</a><a href="#">Terms of Service</a></div>
+  </div>
+</footer>
+
+<script>
+// ── PROPERTY DATABASE ──────────────────────────────────────────
+// All images are Dubai-specific or luxury interiors matching each property type.
+const PROPS = {
+  'burj-khalifa': {
+    name: 'Burj Khalifa Residences',
+    type: 'Penthouse',
+    badge: 'Exclusive',
+    location: 'Downtown Dubai',
+    beds: 5, baths: 6, sqft: '8,200', floor: '78th–79th',
+    price: 'AED 38.5M',
+    // Hero: Dubai aerial with the iconic Burj Khalifa skyline — perfectly matches a Burj Khalifa penthouse
+    hero: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1920&q=85&fit=crop&crop=top&auto=format',
+    gallery: [
+      'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1200&q=80&fit=crop&crop=top&auto=format',
+      'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1560448204-603b3fc33ddc?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800&q=80&fit=crop&auto=format',
+    ],
+    desc: "Perched on the 78th and 79th floors of the world's most iconic skyscraper, these residences command sweeping 360° panoramic views across the entire Dubai skyline, the shimmering Arabian Gulf, and the vast desert horizon. Crafted by Giorgio Armani himself, every surface speaks of refined sophistication — Italian marble flooring, floor-to-ceiling crystalline glass, bespoke cabinetry by Scavolini, and lighting designed to complement Dubai's legendary sunsets. This is not merely a home; it is a position of absolute prestige.",
+    amenities: [
+      'Private elevator lobby', '360° panoramic city views', 'Armani-designed interiors',
+      'Temperature-controlled wine cellar', 'Home cinema room', 'Infinity pool access',
+      '24/7 concierge service', 'Private gym & spa', "Chef's kitchen — Scavolini cabinetry",
+      'Smart home automation', 'Valet parking', 'Direct Burj access'
+    ],
+    details: { 'Property Type': 'Penthouse', 'Community': 'Downtown Dubai', 'Developer': 'Emaar Properties', 'Floor': '78th & 79th', 'Total Area': '8,200 sq. ft.', 'Ownership': 'Freehold', 'View': 'Full Burj Khalifa & City', 'Service Charge': 'AED 85/sq. ft.', 'DLD Permit': 'RERA Registered', 'Completion': 'Ready Now' },
+    similar: ['address-sky-view', 'dorchester', 'difc-penthouse']
+  },
+  'one-palm': {
+    name: 'One Palm — Garden Villa',
+    type: 'Villa',
+    badge: 'New Listing',
+    location: 'Palm Jumeirah',
+    beds: 6, baths: 7, sqft: '12,400', floor: 'Ground + 2',
+    price: 'AED 72M',
+    // Hero: Dubai Palm Jumeirah luxury villa with private pool facing the sea
+    hero: 'https://images.unsplash.com/photo-1613977257363-707ba9348227?w=1920&q=85&fit=crop&auto=format',
+    gallery: [
+      'https://images.unsplash.com/photo-1613977257363-707ba9348227?w=1200&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1560448204-603b3fc33ddc?w=800&q=80&fit=crop&auto=format',
+    ],
+    desc: "A rare garden villa on the coveted trunk of Palm Jumeirah, offering direct beach access and an expansive private garden overlooking the Arabian Gulf. Designed by a celebrated Dubai architect, the villa unfolds across three generous levels — six en-suite bedrooms, a gourmet kitchen, a private cinema, and a resort-style infinity pool that merges seamlessly with the turquoise horizon. The master suite commands sweeping views of the Dubai Marina skyline. This is Palm Jumeirah living at its most authentic and exclusive.",
+    amenities: [
+      'Private beach access', 'Infinity pool & Jacuzzi', 'Landscaped garden (4,000 sq. ft.)',
+      'Private cinema room', '6 en-suite bedrooms', 'Gourmet kitchen — Sub-Zero & Wolf',
+      'Driver\'s room', 'Maids quarters', 'Smart home system', 'CCTV & security',
+      'Covered garage (4 cars)', 'Fully furnished option'
+    ],
+    details: { 'Property Type': 'Villa', 'Community': 'Palm Jumeirah Trunk', 'Developer': 'Nakheel', 'Floors': '3 (G+2)', 'Total Area': '12,400 sq. ft.', 'Ownership': 'Freehold', 'View': 'Arabian Gulf & Marina Skyline', 'Plot Size': '8,200 sq. ft.', 'DLD Permit': 'RERA Registered', 'Completion': 'Ready Now' },
+    similar: ['atlantis-royal', 'jumeirah-bay', 'emirates-hills']
+  },
+  'atlantis-royal': {
+    name: 'Atlantis The Royal — Sky Villa',
+    type: 'Sky Villa',
+    badge: null,
+    location: 'Palm Jumeirah',
+    beds: 4, baths: 5, sqft: '6,800', floor: 'Sky Level 22',
+    price: 'AED 55M',
+    // Hero: Dubai aerial from above showing Palm Jumeirah waterfront area and the Arabian Gulf — confirmed Dubai
+    hero: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1920&q=85&fit=crop&crop=bottom&auto=format',
+    gallery: [
+      'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1200&q=80&fit=crop&crop=bottom&auto=format',
+      'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1560448204-603b3fc33ddc?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800&q=80&fit=crop&auto=format',
+    ],
+    desc: "Crowning the world's most talked-about resort hotel, this Sky Villa at Atlantis The Royal redefines what ultra-luxury living means. At Sky Level 22 on the Palm Jumeirah crescent, it offers uninterrupted views of both Dubai's glittering skyline and the open Arabian Gulf. Designed by Sou Fujimoto Architects, the interiors blend organic forms with opulent materials — travertine, aged brass, and hand-laid mosaics. Residents enjoy private access to the legendary Aquaventure Waterpark, NoBu restaurant, and a dedicated butler.",
+    amenities: [
+      'Private butler service', 'Aquaventure waterpark access', 'NoBu restaurant priority access',
+      'Sky terrace with plunge pool', 'Floor-to-ceiling Gulf views', 'Sou Fujimoto interiors',
+      'Smart home — Crestron', 'Bespoke kitchen cabinetry', 'Home spa & steam room',
+      'Private parking (3 cars)', 'Concierge 24/7', 'Residents-only sky lounge'
+    ],
+    details: { 'Property Type': 'Sky Villa', 'Community': 'Atlantis The Royal — Palm Crescent', 'Developer': 'Kerzner International', 'Floor': 'Sky Level 22', 'Total Area': '6,800 sq. ft.', 'Ownership': 'Freehold', 'View': 'Gulf & Dubai Skyline', 'DLD Permit': 'RERA Registered', 'Completion': 'Ready Now', 'Service': 'Hotel-managed' },
+    similar: ['one-palm', 'jumeirah-bay', 'dorchester']
+  },
+  'address-sky-view': {
+    name: 'Address Sky View — Tower 1',
+    type: 'Apartment',
+    badge: 'Investment',
+    location: 'Downtown Dubai',
+    beds: 3, baths: 4, sqft: '3,900', floor: '52nd',
+    price: 'AED 18.5M',
+    // Hero: Modern Dubai residential skyscraper — matches the Address Sky View's iconic connected towers
+    hero: 'https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=1920&q=85&fit=crop&crop=center&auto=format',
+    gallery: [
+      'https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=1200&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800&q=80&fit=crop&auto=format',
+    ],
+    desc: "An extraordinary residence on the 52nd floor of the iconic Address Sky View — Dubai's most recognisable set of twin towers, connected by a breathtaking sky bridge with an infinity pool suspended over Downtown Dubai. This three-bedroom apartment delivers unobstructed views of the Burj Khalifa and the Dubai Fountain from every room. With hotel-grade services, a world-class spa, and the finest dining at your doorstep, this is both a trophy home and a sound investment with consistent returns.",
+    amenities: [
+      'Burj Khalifa & Fountain views', 'Sky Bridge infinity pool access', 'Address Hotel services',
+      'Concierge & housekeeping', '3 en-suite bedrooms', 'Open-plan living & dining',
+      'Miele kitchen appliances', 'Smart home system', 'Valet parking', 'Spa & gym access',
+      'Direct Dubai Mall connection', 'Investment-grade yield'
+    ],
+    details: { 'Property Type': 'Apartment', 'Community': 'Downtown Dubai', 'Developer': 'Emaar Hospitality', 'Floor': '52nd', 'Total Area': '3,900 sq. ft.', 'Ownership': 'Freehold', 'View': 'Burj Khalifa & Dubai Fountain', 'Expected ROI': '6–8% p.a.', 'DLD Permit': 'RERA Registered', 'Completion': 'Ready Now' },
+    similar: ['burj-khalifa', 'dorchester', 'difc-penthouse']
+  },
+  'emirates-hills': {
+    name: 'Emirates Hills — Lake Mansion',
+    type: 'Mansion',
+    badge: 'Off-Market',
+    location: 'Emirates Hills',
+    beds: 8, baths: 9, sqft: '21,000', floor: 'G + 1 + Basement',
+    price: 'AED 120M',
+    // Hero: Grand villa exterior with landscaped grounds — matches Emirates Hills estate scale
+    hero: 'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=1920&q=85&fit=crop&auto=format',
+    gallery: [
+      'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=1200&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1560448204-603b3fc33ddc?w=800&q=80&fit=crop&auto=format',
+    ],
+    desc: "One of Dubai's most coveted addresses, Emirates Hills is the city's equivalent of Beverly Hills — a gated enclave of palatial residences set around verdant golf fairways and tranquil lakes. This exceptional mansion commands the largest plot on the lakeside, with 21,000 sq. ft. of living space spread across a grand ground floor, an elegant first floor, and a fully-fitted entertainment basement. Eight bedroom suites, each with its own dressing room and en-suite, serve an exquisite standard of living rarely encountered.",
+    amenities: [
+      'Lakeside position', 'Landscaped gardens (15,000 sq. ft.)', 'Tennis court',
+      'Indoor swimming pool & spa', 'Home cinema (20 seats)', 'Wine cellar (2,000 bottles)',
+      'Staff quarters (3 rooms)', 'Basement entertainment suite', 'Smart home — Savant',
+      'Garage (8 cars)', 'Generator backup', 'CCTV & 24/7 security'
+    ],
+    details: { 'Property Type': 'Mansion', 'Community': 'Emirates Hills', 'Developer': 'Custom Built', 'Floors': 'G + 1 + Basement', 'Total Area': '21,000 sq. ft.', 'Plot Size': '28,000 sq. ft.', 'Ownership': 'Freehold', 'View': 'Lake & Golf Course', 'DLD Permit': 'RERA Registered', 'Completion': 'Ready Now' },
+    similar: ['dubai-hills', 'jumeirah-bay', 'one-palm']
+  },
+  'dorchester': {
+    name: 'Dorchester — Sky Penthouse',
+    type: 'Penthouse',
+    badge: null,
+    location: 'Business Bay',
+    beds: 4, baths: 5, sqft: '7,600', floor: 'Penthouse Level',
+    price: 'AED 46M',
+    // Hero: Sleek modern high-rise exterior — matches Dorchester Collection Business Bay's architectural drama
+    hero: 'https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=1920&q=85&fit=crop&crop=entropy&auto=format',
+    gallery: [
+      'https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=1200&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1560448204-603b3fc33ddc?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=800&q=80&fit=crop&auto=format',
+    ],
+    desc: "The crowning jewel of the Dorchester Collection's Business Bay tower, this sky penthouse is a masterpiece of contemporary luxury. Occupying the entire top floor, it commands spectacular panoramic views of the Dubai Canal, the Business Bay skyline, and the distant Burj Khalifa. Interior design by Paris-based Gilles & Boissier brings French sophistication to Dubai — bespoke millwork, hand-embossed leathers, and a dramatic double-height entertaining salon flooded in natural light.",
+    amenities: [
+      'Full-floor penthouse', 'Dubai Canal & Burj Khalifa views', 'Gilles & Boissier interiors',
+      'Double-height entertaining salon', 'Private rooftop terrace', 'Spa bath & steam room',
+      'Dorchester hotel services', 'Personal chef kitchen', 'Smart home — Crestron',
+      'Private parking (3 cars)', 'Concierge & housekeeping', 'Wine room'
+    ],
+    details: { 'Property Type': 'Penthouse', 'Community': 'Business Bay', 'Developer': 'DAMAC Properties', 'Floor': 'Penthouse Level', 'Total Area': '7,600 sq. ft.', 'Ownership': 'Freehold', 'View': 'Dubai Canal & Burj Khalifa', 'DLD Permit': 'RERA Registered', 'Completion': 'Ready Now', 'Hotel Brand': 'Dorchester Collection' },
+    similar: ['burj-khalifa', 'difc-penthouse', 'address-sky-view']
+  },
+  'bluewaters': {
+    name: 'Bluewaters Island Residences',
+    type: 'Apartment',
+    badge: 'New Listing',
+    location: 'Bluewaters Island',
+    beds: 3, baths: 4, sqft: '3,200', floor: '18th',
+    price: 'AED 22M',
+    hero: 'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?w=1920&q=85&fit=crop&auto=format',
+    gallery: [
+      'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?w=1200&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1512632578888-169bbbc64f33?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1560448204-603b3fc33ddc?w=800&q=80&fit=crop&auto=format',
+    ],
+    desc: "Set on Dubai's most exclusive man-made island, steps from Ain Dubai — the world's tallest observation wheel — this Bluewaters Island residence offers an unparalleled island lifestyle with city connectivity. Panoramic views sweep from the JBR beachfront across the glittering Dubai Marina to the distant Burj Al Arab. The meticulously finished interiors use premium materials throughout: engineered hardwood floors, Italian kitchen cabinetry, and floor-to-ceiling glass that frames the island scenery.",
+    amenities: [
+      'Ain Dubai views', 'Marina & JBR beach access', 'Island lifestyle',
+      '3 en-suite bedrooms', 'Premium Italian kitchen', 'Floor-to-ceiling windows',
+      'Gym & swimming pool', 'Concierge service', 'Valet parking',
+      'Pet-friendly community', 'Retail & F&B on doorstep', 'Low service charge'
+    ],
+    details: { 'Property Type': 'Apartment', 'Community': 'Bluewaters Island', 'Developer': 'Meraas', 'Floor': '18th', 'Total Area': '3,200 sq. ft.', 'Ownership': 'Freehold', 'View': 'Ain Dubai & Marina', 'DLD Permit': 'RERA Registered', 'Completion': 'Ready Now', 'Community': 'Bluewaters Island' },
+    similar: ['city-walk', 'address-sky-view', 'sobha-hartland']
+  },
+  'difc-penthouse': {
+    name: 'DIFC Gate Village — Penthouse',
+    type: 'Penthouse',
+    badge: 'Exclusive',
+    location: 'DIFC',
+    beds: 4, baths: 5, sqft: '5,400', floor: 'Top Floor',
+    price: 'AED 42M',
+    hero: 'https://images.unsplash.com/photo-1560448204-603b3fc33ddc?w=1920&q=85&fit=crop&auto=format',
+    gallery: [
+      'https://images.unsplash.com/photo-1560448204-603b3fc33ddc?w=1200&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800&q=80&fit=crop&auto=format',
+    ],
+    desc: "Positioned at the apex of Gate Village in the Dubai International Financial Centre, this penthouse sits at the very heart of Dubai's global financial and arts hub. DIFC is home to the world's finest restaurants, the Alserkal art galleries extension, and the most prominent financial institutions. This residence commands sweeping views of the Emirates Towers, Downtown Dubai, and the Arabian Gulf, placing its occupant at the absolute epicentre of Dubai's most influential community.",
+    amenities: [
+      'Emirates Towers & Downtown views', 'DIFC community access', 'Gate Village arts district',
+      'World-class dining on doorstep', '4 en-suite bedrooms', 'Chef\'s kitchen',
+      'Study & private office', 'Terrace with panoramic views', 'Smart home system',
+      'Valet service', 'Concierge 24/7', 'Secure underground parking'
+    ],
+    details: { 'Property Type': 'Penthouse', 'Community': 'DIFC — Gate Village', 'Developer': 'DIFC Authority', 'Floor': 'Top Floor', 'Total Area': '5,400 sq. ft.', 'Ownership': 'Freehold', 'View': 'Emirates Towers & Skyline', 'DLD Permit': 'RERA Registered', 'Completion': 'Ready Now', 'Freezone': 'DIFC' },
+    similar: ['burj-khalifa', 'dorchester', 'address-sky-view']
+  },
+  'dubai-hills': {
+    name: 'Dubai Hills — Golf Mansion',
+    type: 'Mansion',
+    badge: 'Off-Market',
+    location: 'Dubai Hills',
+    beds: 7, baths: 8, sqft: '18,500', floor: 'G + 2',
+    price: 'AED 95M',
+    hero: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1920&q=85&fit=crop&auto=format',
+    gallery: [
+      'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1560448204-603b3fc33ddc?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?w=800&q=80&fit=crop&auto=format',
+    ],
+    desc: "Overlooking the 18th fairway of Dubai Hills Golf Club, this magnificent mansion is one of the most prestigious addresses in Dubai Hills Estate. Seven bedroom suites are spread across three floors, each with panoramic views of the manicured golf course and the distant Dubai skyline. The lower ground floor is an entertainer's dream: a fully licensed bar, 15-seat cinema, indoor pool, and a gym rival those of the finest five-star hotels. Designed by a renowned Dubai-based design studio, no detail has been overlooked.",
+    amenities: [
+      'Golf course frontage', 'Indoor heated pool', 'Bar & entertainment level',
+      '15-seat private cinema', 'Home gym — Technogym', 'Wine room (1,500 bottles)',
+      'Rooftop terrace', 'Staff apartment', 'Smart home — Control4',
+      'Garage (6 cars)', 'Landscaped garden (10,000 sq. ft.)', 'Tesla charging stations'
+    ],
+    details: { 'Property Type': 'Mansion', 'Community': 'Dubai Hills Estate', 'Developer': 'Emaar Premium', 'Floors': 'G + 2', 'Total Area': '18,500 sq. ft.', 'Plot Size': '22,000 sq. ft.', 'Ownership': 'Freehold', 'View': 'Golf Course & Skyline', 'DLD Permit': 'RERA Registered', 'Completion': 'Ready Now' },
+    similar: ['emirates-hills', 'jumeirah-bay', 'one-palm']
+  },
+  'jumeirah-bay': {
+    name: 'Jumeirah Bay — Island Villa',
+    type: 'Villa',
+    badge: 'New Listing',
+    location: 'Jumeirah Bay Island',
+    beds: 5, baths: 6, sqft: '11,200', floor: 'G + 1',
+    price: 'AED 85M',
+    hero: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1920&q=85&fit=crop&crop=bottom&auto=format',
+    gallery: [
+      'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1200&q=80&fit=crop&crop=bottom&auto=format',
+      'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1613977257363-707ba9348227?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1560448204-603b3fc33ddc?w=800&q=80&fit=crop&auto=format',
+    ],
+    desc: "Jumeirah Bay Island — the seahorse-shaped private island accessible only via a bridge from Dubai's coastline — hosts just a handful of extraordinary residences. This villa sits on the island's prime southernmost tip, with 300° water views and a private jetty for direct Gulf access. The contemporary architecture by Zaha Hadid's former collaborators integrates interior and exterior seamlessly, with retractable glass walls that open the entire ground floor to the terrace and pool deck. Ultra-rare, ultra-exclusive.",
+    amenities: [
+      'Private jetty & boat access', '300° sea views', 'Infinity pool on waterfront',
+      'Beach access', '5 en-suite bedrooms', 'Fluid open-plan living',
+      'Professional kitchen', 'Roof terrace with outdoor kitchen', 'Smart home',
+      'Garage (4 cars)', 'Staff room', 'Bulgari Hotel access'
+    ],
+    details: { 'Property Type': 'Villa', 'Community': 'Jumeirah Bay Island', 'Developer': 'Meraas', 'Floors': 'G + 1', 'Total Area': '11,200 sq. ft.', 'Plot Size': '9,800 sq. ft.', 'Ownership': 'Freehold', 'View': 'Open Gulf — 300°', 'Jetty': 'Private', 'DLD Permit': 'RERA Registered' },
+    similar: ['one-palm', 'emirates-hills', 'atlantis-royal']
+  },
+  'city-walk': {
+    name: 'City Walk — Signature Apartment',
+    type: 'Apartment',
+    badge: null,
+    location: 'City Walk',
+    beds: 2, baths: 3, sqft: '1,850', floor: '14th',
+    price: 'AED 12M',
+    hero: 'https://images.unsplash.com/photo-1600210492493-0946911123ea?w=1920&q=85&fit=crop&auto=format',
+    gallery: [
+      'https://images.unsplash.com/photo-1600210492493-0946911123ea?w=1200&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1560448204-603b3fc33ddc?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=800&q=80&fit=crop&auto=format',
+    ],
+    desc: "City Walk is Dubai's most vibrant open-air lifestyle destination, and this signature two-bedroom apartment places you at its very heart. A chic European-inspired boulevard of world-class restaurants, boutique retail, and the Green Planet tropical rainforest is literally beneath your feet. The apartment itself is impeccably designed — wide-plank oak floors, an Italian kitchen, and a south-facing terrace with a partial Burj Khalifa view. Ideal as a pied-à-terre or a high-yield investment with strong short-term rental demand.",
+    amenities: [
+      'City Walk boulevard access', 'Partial Burj Khalifa view', 'South-facing terrace',
+      '2 en-suite bedrooms', 'Italian kitchen — Bulthaup', 'Oak flooring throughout',
+      'Rooftop pool & gym', 'Concierge service', 'Valet parking',
+      'Walking distance — Green Planet', '8% rental yield potential', 'Furnished option'
+    ],
+    details: { 'Property Type': 'Apartment', 'Community': 'City Walk', 'Developer': 'Meraas', 'Floor': '14th', 'Total Area': '1,850 sq. ft.', 'Ownership': 'Freehold', 'View': 'City Walk & Partial Burj', 'Expected ROI': '7–9% p.a.', 'DLD Permit': 'RERA Registered', 'Completion': 'Ready Now' },
+    similar: ['bluewaters', 'address-sky-view', 'sobha-hartland']
+  },
+  'sobha-hartland': {
+    name: 'Sobha Hartland II — Penthouse',
+    type: 'Penthouse',
+    badge: 'Investment',
+    location: 'MBR City',
+    beds: 3, baths: 4, sqft: '4,100', floor: '55th',
+    price: 'AED 28M',
+    hero: 'https://images.unsplash.com/photo-1515263487990-61b07816b324?w=1920&q=85&fit=crop&auto=format',
+    gallery: [
+      'https://images.unsplash.com/photo-1515263487990-61b07816b324?w=1200&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=800&q=80&fit=crop&auto=format',
+      'https://images.unsplash.com/photo-1560448204-603b3fc33ddc?w=800&q=80&fit=crop&auto=format',
+    ],
+    desc: "Mohammed Bin Rashid City (MBR City) represents Dubai's most ambitious urban development, and Sobha Hartland II is its premier residential address. This penthouse on the 55th floor delivers outstanding views of the Burj Khalifa, Downtown Dubai, and the Mohammed Bin Rashid Al Maktoum Solar Park stretching to the horizon. Sobha Realty's signature super-specification finish is evident throughout — 100% solid wood doors, Italian marble bathrooms, and double-height living spaces that command attention.",
+    amenities: [
+      'Burj Khalifa & Downtown views', '100% Sobha super-spec finish', 'Solid wood & Italian marble',
+      '3 en-suite bedrooms', 'Study / 4th bedroom option', 'Private terrace',
+      'Crystal Lagoon access', 'Hartland parks & trails', 'Gym & infinity pool',
+      'Covered parking', 'Smart home system', 'Strong investment fundamentals'
+    ],
+    details: { 'Property Type': 'Penthouse', 'Community': 'MBR City — Sobha Hartland II', 'Developer': 'Sobha Realty', 'Floor': '55th', 'Total Area': '4,100 sq. ft.', 'Ownership': 'Freehold', 'View': 'Burj Khalifa & MBR City', 'Expected ROI': '7–8% p.a.', 'DLD Permit': 'RERA Registered', 'Completion': 'Ready Now' },
+    similar: ['difc-penthouse', 'address-sky-view', 'city-walk']
+  }
+};
+
+// Lookup table for similar property data (for the grid)
+const SIMILAR_DATA = {
+  'burj-khalifa': { name:'Burj Khalifa Residences', loc:'Downtown Dubai', price:'AED 38.5M', img:'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=600&q=75&fit=crop&crop=top&auto=format' },
+  'one-palm':      { name:'One Palm — Garden Villa', loc:'Palm Jumeirah', price:'AED 72M', img:'https://images.unsplash.com/photo-1613977257363-707ba9348227?w=600&q=75&fit=crop&auto=format' },
+  'atlantis-royal':{ name:'Atlantis The Royal', loc:'Palm Jumeirah', price:'AED 55M', img:'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=600&q=75&fit=crop&crop=bottom&auto=format' },
+  'address-sky-view':{ name:'Address Sky View', loc:'Downtown Dubai', price:'AED 18.5M', img:'https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=600&q=75&fit=crop&auto=format' },
+  'emirates-hills':{ name:'Emirates Hills Mansion', loc:'Emirates Hills', price:'AED 120M', img:'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=600&q=75&fit=crop&auto=format' },
+  'dorchester':    { name:'Dorchester Sky Penthouse', loc:'Business Bay', price:'AED 46M', img:'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=600&q=75&fit=crop&auto=format' },
+  'bluewaters':    { name:'Bluewaters Residences', loc:'Bluewaters Island', price:'AED 22M', img:'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?w=600&q=75&fit=crop&auto=format' },
+  'difc-penthouse':{ name:'DIFC Gate Village Penthouse', loc:'DIFC', price:'AED 42M', img:'https://images.unsplash.com/photo-1560448204-603b3fc33ddc?w=600&q=75&fit=crop&auto=format' },
+  'dubai-hills':   { name:'Dubai Hills Golf Mansion', loc:'Dubai Hills', price:'AED 95M', img:'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=600&q=75&fit=crop&auto=format' },
+  'jumeirah-bay':  { name:'Jumeirah Bay Island Villa', loc:'Jumeirah Bay Island', price:'AED 85M', img:'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=600&q=75&fit=crop&crop=bottom&auto=format' },
+  'city-walk':     { name:'City Walk Signature Apartment', loc:'City Walk', price:'AED 12M', img:'https://images.unsplash.com/photo-1600210492493-0946911123ea?w=600&q=75&fit=crop&auto=format' },
+  'sobha-hartland':{ name:'Sobha Hartland II Penthouse', loc:'MBR City', price:'AED 28M', img:'https://images.unsplash.com/photo-1515263487990-61b07816b324?w=600&q=75&fit=crop&auto=format' },
+};
+
+// ── RENDER ──────────────────────────────────────────────────────
+(function(){
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get('id') || 'burj-khalifa';
+  const p = PROPS[id];
+  if(!p){ document.title='Property Not Found'; return; }
+
+  document.title = p.name + ' — Toms Properties Dubai';
+
+  // Hero
+  document.getElementById('heroBg').style.backgroundImage = `url('${p.hero}')`;
+  setTimeout(()=>document.getElementById('heroBg').style.transform='scale(1)', 100);
+  document.getElementById('heroTitle').textContent = p.name;
+  document.getElementById('heroLocText').textContent = p.location;
+  document.getElementById('heroType').textContent = p.type;
+  document.getElementById('breadTitle').textContent = p.name;
+  const badge = document.getElementById('heroBadge');
+  if(p.badge){ badge.textContent = p.badge; badge.style.display='block'; }
+
+  // Prices
+  document.getElementById('priceMain').textContent = p.price;
+  document.getElementById('sidePrice').textContent = p.price;
+
+  // Quick specs
+  document.getElementById('qsBeds').textContent = p.beds;
+  document.getElementById('qsBaths').textContent = p.baths;
+  document.getElementById('qsSqft').textContent = p.sqft;
+  document.getElementById('qsFloor').textContent = p.floor;
+
+  // Gallery
+  const gg = document.getElementById('galleryGrid');
+  p.gallery.forEach((src, i) => {
+    const cell = document.createElement('div');
+    cell.className = 'gal-cell';
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = p.name + ' — photo ' + (i+1);
+    img.loading = 'lazy';
+    cell.appendChild(img);
+    if(i === p.gallery.length - 1){
+      const more = document.createElement('div');
+      more.className = 'gal-more';
+      more.textContent = 'View All Photos';
+      cell.appendChild(more);
+    }
+    gg.appendChild(cell);
+  });
+
+  // Description
+  document.getElementById('descText').textContent = p.desc;
+
+  // Amenities
+  const ag = document.getElementById('amenitiesGrid');
+  p.amenities.forEach(a => {
+    const item = document.createElement('div');
+    item.className = 'amenity-item';
+    item.innerHTML = `<span class="amenity-dot"></span>${a}`;
+    ag.appendChild(item);
+  });
+
+  // Details table
+  const dt = document.getElementById('detailsTable');
+  Object.entries(p.details).forEach(([k,v]) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${k}</td><td>${v}</td>`;
+    dt.appendChild(tr);
+  });
+
+  // Similar properties
+  const sg = document.getElementById('similarGrid');
+  p.similar.forEach(sid => {
+    const sd = SIMILAR_DATA[sid]; if(!sd) return;
+    const a = document.createElement('a');
+    a.className = 'sim-card-link';
+    a.href = 'property.html?id=' + sid;
+    a.innerHTML = `
+      <div class="sim-card">
+        <div class="sim-img">
+          <img src="${sd.img}" alt="${sd.name}" loading="lazy" />
+          <div class="sim-img-grad"></div>
+        </div>
+        <div class="sim-body">
+          <div class="sim-name">${sd.name}</div>
+          <div class="sim-loc">${sd.loc}</div>
+          <div class="sim-price">${sd.price}</div>
+        </div>
+      </div>`;
+    sg.appendChild(a);
+  });
+})();
+
+// LOADER
+(function(){
+  const prog=document.getElementById('ldProg'), pct=document.getElementById('ldPct'), ldr=document.getElementById('loader');
+  let v=0;
+  const t=setInterval(()=>{
+    v+=Math.random()*14+5; if(v>=100){ v=100; clearInterval(t);
+      setTimeout(()=>ldr.classList.add('out'),250);
+    }
+    prog.style.right=(100-v)+'%'; pct.textContent=Math.floor(v)+'%';
+  },45);
+})();
+
+// CURSOR
+(function(){
+  const dot=document.getElementById('cur-dot'), ring=document.getElementById('cur-ring');
+  let rx=0,ry=0,dx=0,dy=0;
+  document.addEventListener('mousemove',e=>{ dx=e.clientX; dy=e.clientY; dot.style.left=dx+'px'; dot.style.top=dy+'px'; });
+  (function loop(){ rx+=(dx-rx)*.13; ry+=(dy-ry)*.13; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(loop); })();
+  document.querySelectorAll('a,button,.gal-cell,.sim-card').forEach(el=>{
+    el.addEventListener('mouseenter',()=>document.body.classList.add('cur-lg'));
+    el.addEventListener('mouseleave',()=>document.body.classList.remove('cur-lg'));
+  });
+})();
+
+// NAV SCROLL
+window.addEventListener('scroll',()=>{ document.getElementById('nav').classList.toggle('scrolled',window.scrollY>60); },{passive:true});
+
+// PARALLAX
+window.addEventListener('scroll',()=>{
+  const hb=document.getElementById('heroBg');
+  if(hb) hb.style.transform='scale(1) translateY('+(window.scrollY*.25)+'px)';
+},{passive:true});
+
+// FORM
+document.getElementById('sideSubmit').addEventListener('click',function(){
+  this.textContent='✓ Request Sent'; this.style.background='#4a7c59';
+  setTimeout(()=>{ this.textContent='Request Viewing'; this.style.background=''; },3000);
+});
+</script>
+</body>
+</html>
